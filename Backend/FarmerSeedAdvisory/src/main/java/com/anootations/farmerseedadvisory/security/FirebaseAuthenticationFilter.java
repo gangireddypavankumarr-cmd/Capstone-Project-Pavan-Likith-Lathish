@@ -6,6 +6,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -25,6 +26,9 @@ public class FirebaseAuthenticationFilter extends OncePerRequestFilter {
 
     private static final Logger log = LoggerFactory.getLogger(FirebaseAuthenticationFilter.class);
 
+    private static final String INTERNAL_REGISTER_PATH = "/internal/llm/register";
+    private static final String INTERNAL_STATUS_PATH = "/internal/llm/status";
+
     private final FirebaseTokenVerifierService tokenVerifierService;
 
     public FirebaseAuthenticationFilter(FirebaseTokenVerifierService tokenVerifierService) {
@@ -38,8 +42,8 @@ public class FirebaseAuthenticationFilter extends OncePerRequestFilter {
             FilterChain filterChain
     ) throws ServletException, IOException {
 
-        String path = request.getRequestURI();
-        if (path.startsWith("/api/public/")) {
+        String path = resolvePath(request);
+        if (isPublicOrBrokerRoute(request.getMethod(), path)) {
             filterChain.doFilter(request, response);
             return;
         }
@@ -84,6 +88,27 @@ public class FirebaseAuthenticationFilter extends OncePerRequestFilter {
         }
 
         filterChain.doFilter(request, response);
+    }
+
+    private String resolvePath(HttpServletRequest request) {
+        String servletPath = request.getServletPath();
+        if (servletPath != null && !servletPath.isEmpty()) {
+            return servletPath;
+        }
+        return request.getRequestURI();
+    }
+
+    private boolean isPublicOrBrokerRoute(String method, String path) {
+        if (path == null) {
+            return false;
+        }
+        if (path.startsWith("/api/public/")) {
+            return true;
+        }
+        if (HttpMethod.POST.matches(method) && INTERNAL_REGISTER_PATH.equals(path)) {
+            return true;
+        }
+        return HttpMethod.GET.matches(method) && INTERNAL_STATUS_PATH.equals(path);
     }
 
     private void setAuthentication(String uid) {

@@ -112,6 +112,26 @@ public class GlobalExceptionHandler {
     }
 
     // ----------------------------------------------------------------
+    // External LLM service errors → 400 / 502 / 503 / 504
+    // ----------------------------------------------------------------
+
+    @ExceptionHandler(LlmServiceException.class)
+    public ResponseEntity<ErrorResponse> handleLlmServiceException(
+            LlmServiceException ex,
+            HttpServletRequest request) {
+
+        log.warn("LLM service error at {} [{}]: {}",
+                request.getRequestURI(), ex.getErrorCode(), ex.getMessage());
+        return ResponseEntity.status(ex.getStatus())
+                .body(ErrorResponse.of(
+                        ex.getStatus(),
+                        ex.getErrorCode(),
+                        ex.getMessage(),
+                        request.getRequestURI()
+                ));
+    }
+
+    // ----------------------------------------------------------------
     // Unexpected errors → 500
     // ----------------------------------------------------------------
 

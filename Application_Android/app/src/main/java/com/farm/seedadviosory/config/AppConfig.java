@@ -40,7 +40,7 @@ public final class AppConfig {
      * Physical device: http://<your-computer-LAN-IP>:8080/
      * Production:      https://your-production-server.com/
      */
-    public static final String BASE_URL = "http://10.230.69.130:8080/";
+    public static final String BASE_URL = "http://10.23.45.130:8080/";
 
     /** API timeout in seconds (120s to allow Gemini LLM agronomic reasoning) */
     public static final int API_TIMEOUT = 120;

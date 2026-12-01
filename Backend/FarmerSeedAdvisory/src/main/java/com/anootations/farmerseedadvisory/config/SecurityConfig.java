@@ -3,6 +3,7 @@ package com.anootations.farmerseedadvisory.config;
 import com.anootations.farmerseedadvisory.security.FirebaseAuthenticationFilter;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.config.http.SessionCreationPolicy;
@@ -11,6 +12,7 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
+
 
 import java.util.List;
 
@@ -38,6 +40,9 @@ public class SecurityConfig {
 
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers("/api/public/**").permitAll()
+                // Internal LLM broker endpoints bypass Firebase auth and enforce x-broker-registration-key in LlmBrokerController
+                .requestMatchers(HttpMethod.POST, "/internal/llm/register").permitAll()
+                .requestMatchers(HttpMethod.GET, "/internal/llm/status").permitAll()
                 .anyRequest().authenticated()
             )
 

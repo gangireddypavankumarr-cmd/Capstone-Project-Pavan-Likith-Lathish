@@ -39,12 +39,10 @@ import java.util.stream.Collectors;
 public class RecommendationService {
 
     private static final Logger log = LoggerFactory.getLogger(RecommendationService.class);
+    private static final int RECOMMENDATION_MAX_TOKENS = 512;
 
     @Value("${recommendation.top-k:5}")
     private int topK;
-
-    @Value("${llm.model:llama3}")
-    private String llmModel;
 
     private final MetadataFilterService metadataFilterService;
     private final LlmService llmService;
@@ -91,18 +89,28 @@ public class RecommendationService {
         log.info("LLM available: {}", llmAvailable);
 
         if (llmAvailable) {
-            // STEP 3: Build RAG prompt
-            String prompt = buildRagPrompt(request, topCandidates);
+            // STEP 3: Build separate RAG context (retrieved varieties) and farmer question
+            String context = buildMaizeContext(topCandidates);
+            String question = buildRecommendationQuestion(
+                    "maize",
+                    request,
+                    topCandidates.size(),
+                    "MZ001",
+                    "DHM-117",
+                    "Matches Kharif season",
+                    "Suitable for state",
+                    "Explain why each variety fits and highlight climate or disease risks."
+            );
 
-            // STEP 4: Call LLM
-            String llmResponse = llmService.generate(prompt);
+            // STEP 4: Call external Colab LLM
+            String llmResponse = llmService.generate(question, context, RECOMMENDATION_MAX_TOKENS);
 
             if (llmResponse != null) {
                 // STEP 5: Parse LLM response
                 RecommendationResponse response = parseLlmResponse(
                         llmResponse, topCandidates, request, candidates.size()
                 );
-                if (response != null) {
+                if (response != null && response.getRecommendations() != null && !response.getRecommendations().isEmpty()) {
                     response.setLlmAvailable(true);
                     return response;
                 }
@@ -116,91 +124,119 @@ public class RecommendationService {
     }
 
     // ----------------------------------------------------------------
-    // RAG prompt builder
+    // RAG context and question builders
     // ----------------------------------------------------------------
 
-    private String buildRagPrompt(MaizeRecommendationRequest request, List<MaizeVariety> candidates) {
+    private String buildMaizeContext(List<MaizeVariety> candidates) {
+        StringBuilder context = new StringBuilder();
+        context.append("ICAR Maize Varieties retrieved from the database based on farmer location and conditions:\n\n");
 
-        StringBuilder prompt = new StringBuilder();
-
-        prompt.append("You are an agricultural expert assistant helping Indian farmers select the best maize variety.\n\n");
-
-        // Farmer requirements section
-        prompt.append("=== FARMER REQUIREMENTS ===\n");
-        if (request.getState() != null) prompt.append("State: ").append(request.getState()).append("\n");
-        if (request.getDistrict() != null) prompt.append("District: ").append(request.getDistrict()).append("\n");
-        if (request.getSeason() != null) prompt.append("Growing season: ").append(request.getSeason()).append("\n");
-        if (request.getIrrigation() != null) prompt.append("Irrigation: ").append(request.getIrrigation()).append("\n");
-        if (request.getSoilType() != null) prompt.append("Soil type: ").append(request.getSoilType()).append("\n");
-        if (request.getMaximumMaturityDays() > 0) {
-            prompt.append("Maximum maturity: ").append(request.getMaximumMaturityDays()).append(" days\n");
-        }
-        if (request.getClimateRisks() != null && !request.getClimateRisks().isEmpty()) {
-            prompt.append("Climate risks: ").append(String.join(", ", request.getClimateRisks())).append("\n");
-        }
-        if (request.getPriority() != null) prompt.append("Priority: ").append(request.getPriority()).append("\n");
-        if (request.getFarmerDescription() != null && !request.getFarmerDescription().isBlank()) {
-            prompt.append("Farmer notes: ").append(request.getFarmerDescription()).append("\n");
-        }
-
-        prompt.append("\n=== RETRIEVED AGRICULTURAL KNOWLEDGE ===\n");
-        prompt.append("The following maize varieties have been retrieved from the ICAR agricultural database\n");
-        prompt.append("based on the farmer's location and conditions. Use ONLY this information.\n\n");
-
-        // Add candidate variety details
         for (int i = 0; i < candidates.size(); i++) {
             MaizeVariety v = candidates.get(i);
-            prompt.append("--- Variety ").append(i + 1).append(": ").append(v.getVarietyName()).append(" ---\n");
-            prompt.append("ID: ").append(v.getVarietyId()).append("\n");
-            if (v.getCategory() != null) prompt.append("Category: ").append(v.getCategory()).append("\n");
-            if (v.getSeason() != null) prompt.append("Season: ").append(v.getSeason()).append("\n");
+            context.append("--- Variety ").append(i + 1).append(": ").append(v.getVarietyName()).append(" ---\n");
+            context.append("ID: ").append(v.getVarietyId()).append("\n");
+            if (v.getCategory() != null) context.append("Category: ").append(v.getCategory()).append("\n");
+            if (v.getSeason() != null) context.append("Season: ").append(v.getSeason()).append("\n");
             if (v.getMaturityDaysMin() != null && v.getMaturityDaysMax() != null) {
-                prompt.append("Maturity: ").append(v.getMaturityDaysMin()).append("-").append(v.getMaturityDaysMax()).append(" days\n");
+                context.append("Maturity: ").append(v.getMaturityDaysMin()).append("-").append(v.getMaturityDaysMax()).append(" days\n");
             }
-            if (v.getYieldValue() != null) prompt.append("Yield: ").append(v.getYieldValue()).append("\n");
-            if (v.getRecommendedRegions() != null) prompt.append("Recommended regions: ").append(v.getRecommendedRegions()).append("\n");
-            if (v.getIrrigationCondition() != null) prompt.append("Irrigation: ").append(v.getIrrigationCondition()).append("\n");
-            if (v.getDroughtTolerance() != null) prompt.append("Drought tolerance: ").append(v.getDroughtTolerance()).append("\n");
-            if (v.getWaterloggingTolerance() != null) prompt.append("Waterlogging tolerance: ").append(v.getWaterloggingTolerance()).append("\n");
-            if (v.getHeatTolerance() != null) prompt.append("Heat tolerance: ").append(v.getHeatTolerance()).append("\n");
-            if (v.getFallArmyworm() != null) prompt.append("Fall Armyworm: ").append(v.getFallArmyworm()).append("\n");
-            if (v.getStemBorer() != null) prompt.append("Stem Borer: ").append(v.getStemBorer()).append("\n");
-            if (v.getTurcicumLeafBlight() != null) prompt.append("Turcicum Leaf Blight: ").append(v.getTurcicumLeafBlight()).append("\n");
-            if (v.getDownyMildew() != null) prompt.append("Downy Mildew: ").append(v.getDownyMildew()).append("\n");
-            if (v.getSpecialTraits() != null) prompt.append("Special traits: ").append(v.getSpecialTraits()).append("\n");
-            if (v.getSourceOrganization() != null) prompt.append("Source: ").append(v.getSourceOrganization()).append("\n");
-            prompt.append("\n");
+            if (v.getYieldValue() != null) context.append("Yield: ").append(v.getYieldValue()).append("\n");
+            if (v.getRecommendedRegions() != null) context.append("Recommended regions: ").append(v.getRecommendedRegions()).append("\n");
+            if (v.getIrrigationCondition() != null) context.append("Irrigation: ").append(v.getIrrigationCondition()).append("\n");
+            if (v.getDroughtTolerance() != null) context.append("Drought tolerance: ").append(v.getDroughtTolerance()).append("\n");
+            if (v.getWaterloggingTolerance() != null) context.append("Waterlogging tolerance: ").append(v.getWaterloggingTolerance()).append("\n");
+            if (v.getHeatTolerance() != null) context.append("Heat tolerance: ").append(v.getHeatTolerance()).append("\n");
+            if (v.getFallArmyworm() != null) context.append("Fall Armyworm: ").append(v.getFallArmyworm()).append("\n");
+            if (v.getStemBorer() != null) context.append("Stem Borer: ").append(v.getStemBorer()).append("\n");
+            if (v.getTurcicumLeafBlight() != null) context.append("Turcicum Leaf Blight: ").append(v.getTurcicumLeafBlight()).append("\n");
+            if (v.getDownyMildew() != null) context.append("Downy Mildew: ").append(v.getDownyMildew()).append("\n");
+            if (v.getSpecialTraits() != null) context.append("Special traits: ").append(v.getSpecialTraits()).append("\n");
+            if (v.getSourceOrganization() != null) context.append("Source: ").append(v.getSourceOrganization()).append("\n");
+            context.append("\n");
         }
 
-        // Instructions
-        prompt.append("=== INSTRUCTIONS ===\n");
-        prompt.append("1. Select the TOP ").append(Math.min(topK, candidates.size())).append(" varieties most suitable for this farmer.\n");
-        prompt.append("2. Use ONLY the information provided above. Do NOT invent yield values, resistance ratings, or characteristics.\n");
-        prompt.append("3. If information is missing for a field, state 'Not documented' rather than guessing.\n");
-        prompt.append("4. Explain WHY each variety was selected based on the farmer's specific conditions.\n");
-        prompt.append("5. Highlight any climate risks or disease pressures relevant to the farmer.\n");
-        prompt.append("6. Return a valid JSON response in EXACTLY this format:\n\n");
+        return context.toString();
+    }
 
-        prompt.append("```json\n");
-        prompt.append("{\n");
-        prompt.append("  \"recommendations\": [\n");
-        prompt.append("    {\n");
-        prompt.append("      \"varietyId\": \"MZ001\",\n");
-        prompt.append("      \"varietyName\": \"DHM-117\",\n");
-        prompt.append("      \"score\": 0.91,\n");
-        prompt.append("      \"suitability\": \"HIGH\",\n");
-        prompt.append("      \"reason\": \"Explanation based on retrieved data...\",\n");
-        prompt.append("      \"matchReasons\": [\"Matches Kharif season\", \"Suitable for Andhra Pradesh\"],\n");
-        prompt.append("      \"warnings\": [\"Check local seed availability\"]\n");
-        prompt.append("    }\n");
-        prompt.append("  ],\n");
-        prompt.append("  \"summary\": \"Overall recommendation summary...\",\n");
-        prompt.append("  \"warnings\": [\"General warnings for the farmer\"]\n");
-        prompt.append("}\n");
-        prompt.append("```\n");
-        prompt.append("\nRespond with ONLY the JSON. No additional text before or after the JSON.\n");
+    private String buildRecommendationQuestion(
+            String cropName,
+            MaizeRecommendationRequest request,
+            int candidateCount,
+            String sampleVarietyId,
+            String sampleVarietyName,
+            String sampleMatch1,
+            String sampleMatch2,
+            String cropSpecificGuidance
+    ) {
+        int selectCount = Math.min(topK, candidateCount);
 
-        return prompt.toString();
+        StringBuilder question = new StringBuilder();
+
+        question.append("You are an agricultural seed recommendation expert.\n");
+        question.append("Evaluate EVERY variety in the supplied retrieved context before ranking.\n\n");
+
+        question.append("=== FARMER REQUIREMENTS ===\n");
+        if (request.getState() != null)
+            question.append("State: ").append(request.getState()).append("\n");
+        if (request.getDistrict() != null)
+            question.append("District: ").append(request.getDistrict()).append("\n");
+        if (request.getSeason() != null)
+            question.append("Season: ").append(request.getSeason()).append("\n");
+        if (request.getIrrigation() != null)
+            question.append("Irrigation: ").append(request.getIrrigation()).append("\n");
+        if (request.getSoilType() != null)
+            question.append("Soil: ").append(request.getSoilType()).append("\n");
+        if (request.getMaximumMaturityDays() > 0)
+            question.append("Maximum maturity: ")
+                    .append(request.getMaximumMaturityDays()).append(" days\n");
+        if (request.getClimateRisks() != null && !request.getClimateRisks().isEmpty())
+            question.append("Climate risks: ")
+                    .append(String.join(", ", request.getClimateRisks())).append("\n");
+        if (request.getPriority() != null)
+            question.append("Priority: ").append(request.getPriority()).append("\n");
+        if (request.getFarmerDescription() != null &&
+                !request.getFarmerDescription().isBlank())
+            question.append("Farmer notes: ")
+                    .append(request.getFarmerDescription()).append("\n");
+
+        question.append("\n=== TASK ===\n");
+        question.append("1. Examine every candidate in the retrieved context individually.\n");
+        question.append("2. Select exactly ").append(selectCount)
+                .append(" best candidates, or fewer only if fewer valid candidates exist.\n");
+        question.append("3. Use only the exact variety IDs and names in the context.\n");
+        question.append("4. Rank selected candidates from best to least suitable.\n");
+        question.append("5. Explain how documented characteristics match the farmer's requirements.\n");
+        question.append("6. Mention advantages only when supported by the context.\n");
+        question.append("7. Identify limitations or missing information honestly.\n");
+        question.append("8. Never invent yield, maturity, drought tolerance, disease resistance, "
+                + "irrigation suitability, or official recommendations.\n");
+        question.append("9. If a characteristic is absent, write 'Not documented'.\n");
+        question.append("10. Do not copy example IDs, example names, or placeholder text.\n\n");
+
+        question.append("=== OUTPUT FORMAT ===\n");
+        question.append("Return ONLY valid JSON. No Markdown or text outside JSON.\n");
+        question.append("The root object must contain:\n");
+        question.append("- recommendations: array of ranked recommendation objects.\n");
+        question.append("- summary: concise comparison and final recommendation.\n");
+        question.append("- warnings: array of general cautions.\n\n");
+
+        question.append("Every recommendation object must contain these keys:\n");
+        question.append("varietyId, varietyName, score, suitability, reason, "
+                + "matchReasons, warnings.\n\n");
+
+        question.append("Field requirements:\n");
+        question.append("- varietyId and varietyName: copy exactly from context.\n");
+        question.append("- score: numeric value between 0 and 1; use a cautious relative ranking.\n");
+        question.append("- suitability: HIGH, MODERATE, or LOW.\n");
+        question.append("- reason: explain the farmer-specific match using documented facts.\n");
+        question.append("- matchReasons: array of evidence-based matching factors.\n");
+        question.append("- warnings: array of documented limitations or missing information.\n\n");
+
+        question.append("IMPORTANT: Do not return just one recommendation when multiple "
+                + "valid candidates are supplied. Return the requested number of ranked "
+                + "recommendations. Do not use generic placeholder reasons.");
+
+        return question.toString();
     }
 
     // ----------------------------------------------------------------
@@ -214,14 +250,11 @@ public class RecommendationService {
             int totalCandidates
     ) {
         try {
-            // Extract JSON from the response (handle markdown code blocks)
-            String json = extractJson(llmResponse);
-            if (json == null) {
+            JsonObject root = parseJsonObjectWithRecovery(llmResponse);
+            if (root == null) {
                 log.warn("Could not extract JSON from LLM response");
                 return null;
             }
-
-            JsonObject root = JsonParser.parseString(json).getAsJsonObject();
 
             RecommendationResponse response = new RecommendationResponse();
             List<RecommendationItem> items = new ArrayList<>();
@@ -236,7 +269,7 @@ public class RecommendationService {
                     String varietyId = safeGetString(rec, "varietyId");
                     item.setVarietyId(varietyId);
                     item.setVarietyName(safeGetString(rec, "varietyName"));
-                    item.setScore(rec.has("score") ? rec.get("score").getAsDouble() : 0.8);
+                    item.setScore(safeGetDouble(rec, "score", 0.8));
                     item.setSuitability(safeGetString(rec, "suitability"));
                     item.setReason(safeGetString(rec, "reason"));
 
@@ -499,41 +532,132 @@ public class RecommendationService {
     // Helpers
     // ----------------------------------------------------------------
 
+    private JsonObject parseJsonObjectWithRecovery(String llmResponse) {
+        String json = extractJson(llmResponse);
+        if (json != null) {
+            try {
+                return JsonParser.parseString(json).getAsJsonObject();
+            } catch (Exception ignored) {
+                // Fall through to truncated recommendation recovery
+            }
+        }
+        return recoverTruncatedRecommendationJson(llmResponse);
+    }
+
     private String extractJson(String llmResponse) {
         if (llmResponse == null) return null;
 
-        // Handle markdown code blocks: ```json ... ```
-        if (llmResponse.contains("```json")) {
-            int start = llmResponse.indexOf("```json") + 7;
-            int end = llmResponse.lastIndexOf("```");
-            if (end > start) {
-                return llmResponse.substring(start, end).trim();
-            }
-        }
-
-        // Handle plain code blocks: ``` ... ```
-        if (llmResponse.contains("```")) {
-            int start = llmResponse.indexOf("```") + 3;
-            int end = llmResponse.lastIndexOf("```");
-            if (end > start) {
-                return llmResponse.substring(start, end).trim();
-            }
-        }
-
-        // Try raw JSON or find outermost JSON object { ... }
-        String trimmed = llmResponse.trim();
-        int firstBrace = trimmed.indexOf("{");
-        int lastBrace = trimmed.lastIndexOf("}");
+        String cleaned = stripCodeFences(llmResponse);
+        int firstBrace = cleaned.indexOf("{");
+        int lastBrace = cleaned.lastIndexOf("}");
         if (firstBrace >= 0 && lastBrace > firstBrace) {
-            return trimmed.substring(firstBrace, lastBrace + 1).trim();
+            return cleaned.substring(firstBrace, lastBrace + 1).trim();
+        }
+        return null;
+    }
+
+    private String stripCodeFences(String raw) {
+        String trimmed = raw.trim();
+        if (trimmed.contains("```json")) {
+            int start = trimmed.indexOf("```json") + 7;
+            int end = trimmed.lastIndexOf("```");
+            if (end > start) {
+                return trimmed.substring(start, end).trim();
+            }
+            return trimmed.substring(start).trim();
+        }
+        if (trimmed.contains("```")) {
+            int start = trimmed.indexOf("```") + 3;
+            int end = trimmed.lastIndexOf("```");
+            if (end > start) {
+                return trimmed.substring(start, end).trim();
+            }
+            return trimmed.substring(start).trim();
+        }
+        return trimmed;
+    }
+
+    /**
+     * Recovers completed recommendation objects when a token limit truncates the JSON array
+     * mid-item (e.g. EOFException at $.recommendations[4]).
+     */
+    private JsonObject recoverTruncatedRecommendationJson(String llmResponse) {
+        if (llmResponse == null) return null;
+
+        String cleaned = stripCodeFences(llmResponse);
+        int recsKeyIdx = cleaned.indexOf("\"recommendations\"");
+        if (recsKeyIdx < 0) return null;
+
+        int arrayStart = cleaned.indexOf('[', recsKeyIdx);
+        if (arrayStart < 0) return null;
+
+        JsonArray recovered = new JsonArray();
+        boolean inString = false;
+        boolean escape = false;
+        int depth = 0;
+        int objStart = -1;
+
+        for (int i = arrayStart + 1; i < cleaned.length(); i++) {
+            char c = cleaned.charAt(i);
+            if (inString) {
+                if (escape) {
+                    escape = false;
+                } else if (c == '\\') {
+                    escape = true;
+                } else if (c == '"') {
+                    inString = false;
+                }
+                continue;
+            }
+
+            if (c == '"') {
+                inString = true;
+            } else if (c == '{') {
+                if (depth == 0) {
+                    objStart = i;
+                }
+                depth++;
+            } else if (c == '}') {
+                if (depth > 0) {
+                    depth--;
+                    if (depth == 0 && objStart >= 0) {
+                        String objStr = cleaned.substring(objStart, i + 1);
+                        try {
+                            recovered.add(JsonParser.parseString(objStr).getAsJsonObject());
+                        } catch (Exception ignored) {
+                        }
+                        objStart = -1;
+                    }
+                }
+            } else if (c == ']' && depth == 0) {
+                break;
+            }
         }
 
-        return null;
+        if (recovered.isEmpty()) {
+            return null;
+        }
+
+        log.warn("Recovered {} complete recommendations from truncated LLM JSON output.", recovered.size());
+        JsonObject root = new JsonObject();
+        root.add("recommendations", recovered);
+        root.addProperty("summary", "Top matching varieties selected from verified ICAR agricultural records.");
+        root.add("warnings", new JsonArray());
+        return root;
     }
 
     private String safeGetString(JsonObject obj, String key) {
         if (!obj.has(key) || obj.get(key).isJsonNull()) return null;
         return obj.get(key).getAsString();
+    }
+
+    private double safeGetDouble(JsonObject obj, String key, double defaultValue) {
+        if (!obj.has(key) || obj.get(key).isJsonNull()) return defaultValue;
+        try {
+            return obj.get(key).getAsDouble();
+        } catch (Exception e) {
+            return defaultValue;
+        }
     }
 
     private RecommendationResponse buildEmptyResponse(MaizeRecommendationRequest request, int candidates) {
@@ -607,18 +731,28 @@ public class RecommendationService {
         log.info("LLM available: {}", llmAvailable);
 
         if (llmAvailable) {
-            // STEP 3: Build RAG prompt
-            String prompt = buildSoybeanRagPrompt(request, topCandidates);
+            // STEP 3: Build separate RAG context (retrieved varieties) and farmer question
+            String context = buildSoybeanContext(topCandidates);
+            String question = buildRecommendationQuestion(
+                    "soybean",
+                    request,
+                    topCandidates.size(),
+                    "SOY_VER_001",
+                    "JS 335",
+                    "Matches Kharif season",
+                    "Suitable for Central Zone",
+                    "Explain why each variety fits and highlight climate or disease risks."
+            );
 
-            // STEP 4: Call LLM
-            String llmResponse = llmService.generate(prompt);
+            // STEP 4: Call external Colab LLM
+            String llmResponse = llmService.generate(question, context, RECOMMENDATION_MAX_TOKENS);
 
             if (llmResponse != null) {
                 // STEP 5: Parse LLM response
                 RecommendationResponse response = parseSoybeanLlmResponse(
                         llmResponse, topCandidates, request, candidates.size()
                 );
-                if (response != null) {
+                if (response != null && response.getRecommendations() != null && !response.getRecommendations().isEmpty()) {
                     response.setLlmAvailable(true);
                     return response;
                 }
@@ -631,86 +765,34 @@ public class RecommendationService {
         return buildDeterministicSoybeanResponse(request, topCandidates, candidates.size());
     }
 
-    private String buildSoybeanRagPrompt(MaizeRecommendationRequest request, List<SoybeanVariety> candidates) {
-        StringBuilder prompt = new StringBuilder();
+    private String buildSoybeanContext(List<SoybeanVariety> candidates) {
+        StringBuilder context = new StringBuilder();
+        context.append("ICAR/ICAR-IISR Soybean Varieties retrieved from the database based on farmer location and conditions:\n\n");
 
-        prompt.append("You are an agricultural expert assistant helping Indian farmers select the best soybean variety.\n\n");
-
-        // Farmer requirements section
-        prompt.append("=== FARMER REQUIREMENTS ===\n");
-        if (request.getState() != null) prompt.append("State: ").append(request.getState()).append("\n");
-        if (request.getDistrict() != null) prompt.append("District: ").append(request.getDistrict()).append("\n");
-        if (request.getSeason() != null) prompt.append("Growing season: ").append(request.getSeason()).append("\n");
-        if (request.getIrrigation() != null) prompt.append("Irrigation: ").append(request.getIrrigation()).append("\n");
-        if (request.getSoilType() != null) prompt.append("Soil type: ").append(request.getSoilType()).append("\n");
-        if (request.getMaximumMaturityDays() > 0) {
-            prompt.append("Maximum maturity: ").append(request.getMaximumMaturityDays()).append(" days\n");
-        }
-        if (request.getClimateRisks() != null && !request.getClimateRisks().isEmpty()) {
-            prompt.append("Climate risks: ").append(String.join(", ", request.getClimateRisks())).append("\n");
-        }
-        if (request.getPriority() != null) prompt.append("Priority: ").append(request.getPriority()).append("\n");
-        if (request.getFarmerDescription() != null && !request.getFarmerDescription().isBlank()) {
-            prompt.append("Farmer notes: ").append(request.getFarmerDescription()).append("\n");
-        }
-
-        prompt.append("\n=== RETRIEVED AGRICULTURAL KNOWLEDGE ===\n");
-        prompt.append("The following soybean varieties have been retrieved from the ICAR/ICAR-IISR agricultural database\n");
-        prompt.append("based on the farmer's location and conditions. Use ONLY this information.\n\n");
-
-        // Add candidate variety details
         for (int i = 0; i < candidates.size(); i++) {
             SoybeanVariety v = candidates.get(i);
-            prompt.append("--- Variety ").append(i + 1).append(": ").append(v.getVarietyName()).append(" ---\n");
-            prompt.append("ID: ").append(v.getVarietyId()).append("\n");
-            if (v.getCategory() != null) prompt.append("Category: ").append(v.getCategory()).append("\n");
-            if (v.getSeason() != null) prompt.append("Season: ").append(v.getSeason()).append("\n");
+            context.append("--- Variety ").append(i + 1).append(": ").append(v.getVarietyName()).append(" ---\n");
+            context.append("ID: ").append(v.getVarietyId()).append("\n");
+            if (v.getCategory() != null) context.append("Category: ").append(v.getCategory()).append("\n");
+            if (v.getSeason() != null) context.append("Season: ").append(v.getSeason()).append("\n");
             if (v.getMaturityDaysMin() != null && v.getMaturityDaysMax() != null) {
-                prompt.append("Maturity: ").append(v.getMaturityDaysMin()).append("-").append(v.getMaturityDaysMax()).append(" days\n");
+                context.append("Maturity: ").append(v.getMaturityDaysMin()).append("-").append(v.getMaturityDaysMax()).append(" days\n");
             }
-            if (v.getYieldValue() != null) prompt.append("Yield: ").append(v.getYieldValue()).append("\n");
-            if (v.getRecommendedRegions() != null) prompt.append("Recommended regions: ").append(v.getRecommendedRegions()).append("\n");
-            if (v.getAgroClimaticZone() != null) prompt.append("Agro-climatic zone: ").append(v.getAgroClimaticZone()).append("\n");
-            if (v.getIrrigationCondition() != null) prompt.append("Irrigation: ").append(v.getIrrigationCondition()).append("\n");
-            if (v.getDroughtTolerance() != null) prompt.append("Drought tolerance: ").append(v.getDroughtTolerance()).append("\n");
-            if (v.getWaterloggingTolerance() != null) prompt.append("Waterlogging tolerance: ").append(v.getWaterloggingTolerance()).append("\n");
-            if (v.getLodgingResistance() != null) prompt.append("Lodging resistance: ").append(v.getLodgingResistance()).append("\n");
-            if (v.getCharcoalRot() != null) prompt.append("Charcoal rot: ").append(v.getCharcoalRot()).append("\n");
-            if (v.getStemBorer() != null) prompt.append("Stem borer / fly: ").append(v.getStemBorer()).append("\n");
-            if (v.getSpecialTraits() != null) prompt.append("Special traits: ").append(v.getSpecialTraits()).append("\n");
-            if (v.getSourceOrganization() != null) prompt.append("Source: ").append(v.getSourceOrganization()).append("\n");
-            prompt.append("\n");
+            if (v.getYieldValue() != null) context.append("Yield: ").append(v.getYieldValue()).append("\n");
+            if (v.getRecommendedRegions() != null) context.append("Recommended regions: ").append(v.getRecommendedRegions()).append("\n");
+            if (v.getAgroClimaticZone() != null) context.append("Agro-climatic zone: ").append(v.getAgroClimaticZone()).append("\n");
+            if (v.getIrrigationCondition() != null) context.append("Irrigation: ").append(v.getIrrigationCondition()).append("\n");
+            if (v.getDroughtTolerance() != null) context.append("Drought tolerance: ").append(v.getDroughtTolerance()).append("\n");
+            if (v.getWaterloggingTolerance() != null) context.append("Waterlogging tolerance: ").append(v.getWaterloggingTolerance()).append("\n");
+            if (v.getLodgingResistance() != null) context.append("Lodging resistance: ").append(v.getLodgingResistance()).append("\n");
+            if (v.getCharcoalRot() != null) context.append("Charcoal rot: ").append(v.getCharcoalRot()).append("\n");
+            if (v.getStemBorer() != null) context.append("Stem borer / fly: ").append(v.getStemBorer()).append("\n");
+            if (v.getSpecialTraits() != null) context.append("Special traits: ").append(v.getSpecialTraits()).append("\n");
+            if (v.getSourceOrganization() != null) context.append("Source: ").append(v.getSourceOrganization()).append("\n");
+            context.append("\n");
         }
 
-        // Instructions
-        prompt.append("=== INSTRUCTIONS ===\n");
-        prompt.append("1. Select the TOP ").append(Math.min(topK, candidates.size())).append(" soybean varieties most suitable for this farmer.\n");
-        prompt.append("2. Use ONLY the information provided above. Do NOT invent yield values, resistance ratings, or characteristics.\n");
-        prompt.append("3. If information is missing for a field, state 'Not documented' rather than guessing.\n");
-        prompt.append("4. Explain WHY each variety was selected based on the farmer's specific conditions.\n");
-        prompt.append("5. Highlight any climate risks or disease pressures relevant to the farmer.\n");
-        prompt.append("6. Return a valid JSON response in EXACTLY this format:\n\n");
-
-        prompt.append("```json\n");
-        prompt.append("{\n");
-        prompt.append("  \"recommendations\": [\n");
-        prompt.append("    {\n");
-        prompt.append("      \"varietyId\": \"SOY_VER_001\",\n");
-        prompt.append("      \"varietyName\": \"JS 335\",\n");
-        prompt.append("      \"score\": 0.92,\n");
-        prompt.append("      \"suitability\": \"HIGH\",\n");
-        prompt.append("      \"reason\": \"Explanation based on retrieved data...\",\n");
-        prompt.append("      \"matchReasons\": [\"Matches Kharif season\", \"Suitable for Central Zone\"],\n");
-        prompt.append("      \"warnings\": [\"Check local certified seed availability\"]\n");
-        prompt.append("    }\n");
-        prompt.append("  ],\n");
-        prompt.append("  \"summary\": \"Overall recommendation summary...\",\n");
-        prompt.append("  \"warnings\": [\"General warnings for the farmer\"]\n");
-        prompt.append("}\n");
-        prompt.append("```\n");
-        prompt.append("\nRespond with ONLY the JSON. No additional text before or after the JSON.\n");
-
-        return prompt.toString();
+        return context.toString();
     }
 
     private RecommendationResponse parseSoybeanLlmResponse(
@@ -720,13 +802,12 @@ public class RecommendationService {
             int totalCandidates
     ) {
         try {
-            String json = extractJson(llmResponse);
-            if (json == null) {
+            JsonObject root = parseJsonObjectWithRecovery(llmResponse);
+            if (root == null) {
                 log.warn("Could not extract JSON from soybean LLM response");
                 return null;
             }
 
-            JsonObject root = JsonParser.parseString(json).getAsJsonObject();
             RecommendationResponse response = new RecommendationResponse();
             List<RecommendationItem> items = new ArrayList<>();
 
@@ -740,7 +821,7 @@ public class RecommendationService {
                     String varietyId = safeGetString(rec, "varietyId");
                     item.setVarietyId(varietyId);
                     item.setVarietyName(safeGetString(rec, "varietyName"));
-                    item.setScore(rec.has("score") ? rec.get("score").getAsDouble() : 0.8);
+                    item.setScore(safeGetDouble(rec, "score", 0.8));
                     item.setSuitability(safeGetString(rec, "suitability"));
                     item.setReason(safeGetString(rec, "reason"));
 
@@ -1041,11 +1122,21 @@ public class RecommendationService {
         log.info("LLM available for cotton: {}", llmAvailable);
 
         if (llmAvailable) {
-            // STEP 3: Build RAG prompt
-            String prompt = buildCottonRagPrompt(request, topCandidates);
+            // STEP 3: Build separate RAG context (retrieved varieties) and farmer question
+            String context = buildCottonContext(topCandidates);
+            String question = buildRecommendationQuestion(
+                    "cotton",
+                    request,
+                    topCandidates.size(),
+                    "COT_VER_001",
+                    "Variety Name",
+                    "Matches Kharif season",
+                    "Recommended for Southern Zone",
+                    "Explain zone, irrigation, soil, staple length/fiber, and bollworm resilience."
+            );
 
-            // STEP 4: Call LLM
-            String llmResponse = llmService.generate(prompt);
+            // STEP 4: Call external Colab LLM
+            String llmResponse = llmService.generate(question, context, RECOMMENDATION_MAX_TOKENS);
 
             if (llmResponse != null) {
                 // STEP 5: Parse LLM response
@@ -1056,7 +1147,8 @@ public class RecommendationService {
                         candidates.size()
                 );
 
-                if (response != null && !response.getRecommendations().isEmpty()) {
+                if (response != null && response.getRecommendations() != null && !response.getRecommendations().isEmpty()) {
+                    response.setLlmAvailable(true);
                     return response;
                 }
             }
@@ -1067,83 +1159,34 @@ public class RecommendationService {
         return buildDeterministicCottonResponse(request, topCandidates, candidates.size());
     }
 
-    private String buildCottonRagPrompt(MaizeRecommendationRequest request, List<CottonVariety> candidates) {
-        StringBuilder prompt = new StringBuilder();
-
-        prompt.append("You are an agricultural expert assistant helping Indian farmers select the best cotton variety.\n\n");
-
-        prompt.append("=== FARMER REQUIREMENTS ===\n");
-        if (request.getState() != null) prompt.append("State: ").append(request.getState()).append("\n");
-        if (request.getDistrict() != null) prompt.append("District: ").append(request.getDistrict()).append("\n");
-        if (request.getSeason() != null) prompt.append("Growing season: ").append(request.getSeason()).append("\n");
-        if (request.getIrrigation() != null) prompt.append("Irrigation: ").append(request.getIrrigation()).append("\n");
-        if (request.getSoilType() != null) prompt.append("Soil type: ").append(request.getSoilType()).append("\n");
-        if (request.getMaximumMaturityDays() > 0) {
-            prompt.append("Maximum maturity: ").append(request.getMaximumMaturityDays()).append(" days\n");
-        }
-        if (request.getClimateRisks() != null && !request.getClimateRisks().isEmpty()) {
-            prompt.append("Climate risks: ").append(String.join(", ", request.getClimateRisks())).append("\n");
-        }
-        if (request.getPriority() != null) prompt.append("Priority: ").append(request.getPriority()).append("\n");
-        if (request.getFarmerDescription() != null && !request.getFarmerDescription().isBlank()) {
-            prompt.append("Farmer notes: ").append(request.getFarmerDescription()).append("\n");
-        }
-
-        prompt.append("\n=== RETRIEVED AGRICULTURAL KNOWLEDGE ===\n");
-        prompt.append("The following cotton varieties have been retrieved from the ICAR/ICAR-CICR agricultural database\n");
-        prompt.append("based on the farmer's location and conditions. Use ONLY this information.\n\n");
+    private String buildCottonContext(List<CottonVariety> candidates) {
+        StringBuilder context = new StringBuilder();
+        context.append("ICAR/ICAR-CICR Cotton Varieties retrieved from the database based on farmer location and conditions:\n\n");
 
         for (int i = 0; i < candidates.size(); i++) {
             CottonVariety v = candidates.get(i);
-            prompt.append("--- Variety ").append(i + 1).append(": ").append(v.getVarietyName()).append(" ---\n");
-            prompt.append("ID: ").append(v.getVarietyId()).append("\n");
-            if (v.getCategory() != null) prompt.append("Category: ").append(v.getCategory()).append("\n");
-            if (v.getSeason() != null) prompt.append("Season: ").append(v.getSeason()).append("\n");
+            context.append("--- Variety ").append(i + 1).append(": ").append(v.getVarietyName()).append(" ---\n");
+            context.append("ID: ").append(v.getVarietyId()).append("\n");
+            if (v.getCategory() != null) context.append("Category: ").append(v.getCategory()).append("\n");
+            if (v.getSeason() != null) context.append("Season: ").append(v.getSeason()).append("\n");
             if (v.getMaturityDaysMin() != null && v.getMaturityDaysMax() != null) {
-                prompt.append("Maturity: ").append(v.getMaturityDaysMin()).append("-").append(v.getMaturityDaysMax()).append(" days\n");
+                context.append("Maturity: ").append(v.getMaturityDaysMin()).append("-").append(v.getMaturityDaysMax()).append(" days\n");
             }
-            if (v.getYieldValue() != null) prompt.append("Yield: ").append(v.getYieldValue()).append("\n");
-            if (v.getRecommendedRegions() != null) prompt.append("Recommended regions: ").append(v.getRecommendedRegions()).append("\n");
-            if (v.getAgroClimaticZone() != null) prompt.append("Agro-climatic zone: ").append(v.getAgroClimaticZone()).append("\n");
-            if (v.getIrrigationCondition() != null) prompt.append("Irrigation: ").append(v.getIrrigationCondition()).append("\n");
-            if (v.getDroughtTolerance() != null) prompt.append("Drought tolerance: ").append(v.getDroughtTolerance()).append("\n");
-            if (v.getWaterloggingTolerance() != null) prompt.append("Waterlogging tolerance: ").append(v.getWaterloggingTolerance()).append("\n");
-            if (v.getLodgingResistance() != null) prompt.append("Lodging resistance: ").append(v.getLodgingResistance()).append("\n");
-            if (v.getPinkStemBorer() != null) prompt.append("Pink bollworm resistance: ").append(v.getPinkStemBorer()).append("\n");
-            if (v.getGrainType() != null) prompt.append("Staple length / fiber: ").append(v.getGrainType()).append("\n");
-            if (v.getSpecialTraits() != null) prompt.append("Special traits: ").append(v.getSpecialTraits()).append("\n");
-            if (v.getSourceOrganization() != null) prompt.append("Source: ").append(v.getSourceOrganization()).append("\n");
-            prompt.append("\n");
+            if (v.getYieldValue() != null) context.append("Yield: ").append(v.getYieldValue()).append("\n");
+            if (v.getRecommendedRegions() != null) context.append("Recommended regions: ").append(v.getRecommendedRegions()).append("\n");
+            if (v.getAgroClimaticZone() != null) context.append("Agro-climatic zone: ").append(v.getAgroClimaticZone()).append("\n");
+            if (v.getIrrigationCondition() != null) context.append("Irrigation: ").append(v.getIrrigationCondition()).append("\n");
+            if (v.getDroughtTolerance() != null) context.append("Drought tolerance: ").append(v.getDroughtTolerance()).append("\n");
+            if (v.getWaterloggingTolerance() != null) context.append("Waterlogging tolerance: ").append(v.getWaterloggingTolerance()).append("\n");
+            if (v.getLodgingResistance() != null) context.append("Lodging resistance: ").append(v.getLodgingResistance()).append("\n");
+            if (v.getPinkStemBorer() != null) context.append("Pink bollworm resistance: ").append(v.getPinkStemBorer()).append("\n");
+            if (v.getGrainType() != null) context.append("Staple length / fiber: ").append(v.getGrainType()).append("\n");
+            if (v.getSpecialTraits() != null) context.append("Special traits: ").append(v.getSpecialTraits()).append("\n");
+            if (v.getSourceOrganization() != null) context.append("Source: ").append(v.getSourceOrganization()).append("\n");
+            context.append("\n");
         }
 
-        prompt.append("=== INSTRUCTIONS ===\n");
-        prompt.append("1. Select the TOP ").append(Math.min(topK, candidates.size())).append(" cotton varieties most suitable for this farmer.\n");
-        prompt.append("2. Use ONLY the information provided above. Do NOT invent yield values, fiber characteristics, or resistance ratings.\n");
-        prompt.append("3. If information is missing for a field, state 'Not documented' rather than guessing.\n");
-        prompt.append("4. Explain WHY each variety was selected based on the farmer's specific conditions (zone, irrigation, soil, pest resistance).\n");
-        prompt.append("5. Highlight staple length, ginning traits, and bollworm/sucking pest resilience where appropriate.\n");
-        prompt.append("6. Return a valid JSON response in EXACTLY this format:\n\n");
-
-        prompt.append("```json\n");
-        prompt.append("{\n");
-        prompt.append("  \"recommendations\": [\n");
-        prompt.append("    {\n");
-        prompt.append("      \"varietyId\": \"COT_VER_001\",\n");
-        prompt.append("      \"varietyName\": \"Variety Name\",\n");
-        prompt.append("      \"score\": 0.94,\n");
-        prompt.append("      \"suitability\": \"HIGH\",\n");
-        prompt.append("      \"reason\": \"Agronomic explanation citing zone, yield, and trait suitability...\",\n");
-        prompt.append("      \"matchReasons\": [\"Matches Kharif season\", \"Recommended for Southern Zone\", \"Bt bollworm tolerance\"],\n");
-        prompt.append("      \"warnings\": [\"Monitor for sucking pests during vegetative stage\"]\n");
-        prompt.append("    }\n");
-        prompt.append("  ],\n");
-        prompt.append("  \"summary\": \"Overall cotton recommendation summary...\",\n");
-        prompt.append("  \"warnings\": [\"General crop management alerts\"]\n");
-        prompt.append("}\n");
-        prompt.append("```\n");
-        prompt.append("\nRespond with ONLY the JSON. No additional text before or after the JSON.\n");
-
-        return prompt.toString();
+        return context.toString();
     }
 
     private RecommendationResponse parseCottonLlmResponse(
@@ -1153,13 +1196,12 @@ public class RecommendationService {
             int totalCandidates
     ) {
         try {
-            String json = extractJson(llmResponse);
-            if (json == null) {
+            JsonObject root = parseJsonObjectWithRecovery(llmResponse);
+            if (root == null) {
                 log.warn("Could not extract JSON from cotton LLM response");
                 return null;
             }
 
-            JsonObject root = JsonParser.parseString(json).getAsJsonObject();
             RecommendationResponse response = new RecommendationResponse();
             List<RecommendationItem> items = new ArrayList<>();
 
@@ -1173,7 +1215,7 @@ public class RecommendationService {
                     String varietyId = safeGetString(rec, "varietyId");
                     item.setVarietyId(varietyId);
                     item.setVarietyName(safeGetString(rec, "varietyName"));
-                    item.setScore(rec.has("score") ? rec.get("score").getAsDouble() : 0.85);
+                    item.setScore(safeGetDouble(rec, "score", 0.85));
                     item.setSuitability(safeGetString(rec, "suitability"));
                     item.setReason(safeGetString(rec, "reason"));
 
