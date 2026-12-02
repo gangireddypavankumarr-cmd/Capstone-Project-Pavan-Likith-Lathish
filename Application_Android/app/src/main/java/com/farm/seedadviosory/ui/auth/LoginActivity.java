@@ -103,20 +103,29 @@ public class LoginActivity extends AppCompatActivity {
     // ----------------------------------------------------------------
 
     private void loginUser() {
-        String email = etMobileEmail.getText() != null
+        String input = etMobileEmail.getText() != null
                 ? etMobileEmail.getText().toString().trim() : "";
         String password = etPassword.getText() != null
                 ? etPassword.getText().toString() : "";
 
-        if (email.isEmpty()) {
-            etMobileEmail.setError("Enter your email");
+        if (input.isEmpty()) {
+            etMobileEmail.setError("Enter your mobile number or email");
             etMobileEmail.requestFocus();
             return;
         }
-        if (!Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
-            etMobileEmail.setError("Enter a valid email address");
+        // Check if input is a valid email or mobile number
+        boolean isEmail = Patterns.EMAIL_ADDRESS.matcher(input).matches();
+        boolean isMobile = input.matches("^[6-9]\\d{9}$"); // Indian mobile number format
+        if (!isEmail && !isMobile) {
+            etMobileEmail.setError("Enter a valid email address or 10-digit mobile number");
             etMobileEmail.requestFocus();
             return;
+        }
+        // For mobile number, convert to email format for Firebase (if needed)
+        String email = input;
+        if (isMobile) {
+            // Mobile login - convert to email format for Firebase compatibility
+            email = input + "@farmaware.mobile"; // Dummy domain for mobile-based login
         }
         if (password.isEmpty()) {
             etPassword.setError("Enter your password");
@@ -128,9 +137,7 @@ public class LoginActivity extends AppCompatActivity {
             etPassword.requestFocus();
             return;
         }
-
         showProgress();
-
         firebaseAuth.signInWithEmailAndPassword(email, password)
                 .addOnCompleteListener(this, task -> {
                     if (!task.isSuccessful()) {

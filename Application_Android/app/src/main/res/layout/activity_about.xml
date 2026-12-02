@@ -10,7 +10,7 @@
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@color/primary"
+        android:background="@drawable/bg_splash_gradient"
         android:gravity="center_vertical"
         android:orientation="horizontal"
         android:padding="@dimen/spacing_md">
@@ -62,7 +62,7 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="🌱 Farmer-Aware"
+                        android:text="FarmerAware"
                         android:textColor="@color/primary_dark"
                         android:textSize="@dimen/text_headline"
                         android:textStyle="bold" />

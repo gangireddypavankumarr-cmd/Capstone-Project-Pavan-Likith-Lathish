@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">ஃபார்மர்-அவேர்</string>
+    <string name="app_name">FarmerAware</string>
     <string name="demo_mode_label">டெமோ பயன்முறை</string>
     <string name="demo_data_label">டெமோ தரவு</string>
     <string name="btn_continue">தொடரவும்</string>
@@ -15,9 +15,9 @@
     <string name="loading">ஏற்றுகிறது…</string>
     <string name="ok">சரி</string>
 
-    <string name="splash_title">ஃபார்மர்-அவேர்</string>
-    <string name="splash_subtitle">விவசாயி-விழிப்புணர்வு காலநிலை-தகவமைப்பு விதை பரிந்துரை</string>
-    <string name="splash_research">மீட்டெடுப்பு-விரிவாக்கப்பட்ட விவசாய அறிவைப் பயன்படுத்துதல்</string>
+    <string name="splash_title">FarmerAware</string>
+    <string name="splash_subtitle">AI-இயக்கும் காலநிலை-தகவமைப்பு விதை ஆலோசனை அமைப்பு</string>
+    <string name="splash_research">விவசாயிகளை நவீன விவசாய அறிவால் வலுப்படுத்துகிறோம்</string>
 
     <string name="choose_language">உங்கள் மொழியைத் தேர்ந்தெடுக்கவும்</string>
     <string name="login_title">மீண்டும் வரவேற்கிறோம்</string>
@@ -56,9 +56,9 @@
     <string name="greeting_evening">மாலை வணக்கம், %1$s</string>
     <string name="weather_title">வானிலை</string>
     <string name="demo_weather_label">டெமோ வானிலை தரவு</string>
-    <string name="find_right_seed">🌽 சரியான சோள விதையைக் கண்டறியவும்</string>
+    <string name="find_right_seed">ஸ்மார்ட் விதை பரிந்துரை பெறுங்கள்</string>
     <string name="btn_start_recommendation">பரிந்துரையைத் தொடங்கு</string>
-    <string name="my_crop_status">எனது சோளப் பயிர்</string>
+    <string name="my_crop_status">எனது பயிர்கள்</string>
 
     <string name="crop_maize">சோளம்</string>
     <string name="crop_soybean">சோயாபீன்</string>
@@ -82,6 +82,9 @@
     <string name="btn_find_seeds">🔍 ஏற்ற விதைகளைக் கண்டறியவும்</string>
 
     <string name="results_title">சோள விதை பரிந்துரைகள்</string>
+    <string name="results_title_maize">சோள விதை பரிந்துரைகள்</string>
+    <string name="results_title_soybean">சோயாபீன் ரக பரிந்துரைகள்</string>
+    <string name="results_title_cotton">பருத்தி ரக பரிந்துரைகள்</string>
     <string name="results_subtitle">உங்கள் வயல் நிலைகளின் அடிப்படையில்</string>
     <string name="recommended_varieties">பரிந்துரைக்கப்பட்ட ரகங்கள்</string>
     <string name="btn_view_details">விவரங்களைக் காண்க</string>

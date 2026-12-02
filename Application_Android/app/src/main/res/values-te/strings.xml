@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">ఫార్మర్-అవేర్</string>
+    <string name="app_name">FarmerAware</string>
     <string name="demo_mode_label">డెమో మోడ్</string>
     <string name="demo_data_label">డెమో డేటా</string>
     <string name="btn_continue">కొనసాగించు</string>
@@ -15,9 +15,9 @@
     <string name="loading">లోడ్ అవుతోంది…</string>
     <string name="ok">సరే</string>
 
-    <string name="splash_title">ఫార్మర్-అవేర్</string>
-    <string name="splash_subtitle">రైతు-అనుకూల వాతావరణ-అనుకూల విత్తన సిఫార్సు</string>
-    <string name="splash_research">రిట్రీవల్-ఆగ్మెంటెడ్ వ్యవసాయ జ్ఞానం ఉపయోగించి</string>
+    <string name="splash_title">FarmerAware</string>
+    <string name="splash_subtitle">AI-ఆధారిత వాతావరణ-అనుకూల విత్తన సలహా వ్యవస్థ</string>
+    <string name="splash_research">స్మార్ట్ వ్యవసాయ జ్ఞానంతో రైతులను శక్తివంతం చేయడం</string>
 
     <string name="choose_language">మీ భాషను ఎంచుకోండి</string>
     <string name="login_title">తిరిగి స్వాగతం</string>
@@ -56,9 +56,9 @@
     <string name="greeting_evening">శుభ సాయంత్రం, %1$s</string>
     <string name="weather_title">వాతావరణం</string>
     <string name="demo_weather_label">డెమో వాతావరణ డేటా</string>
-    <string name="find_right_seed">🌽 సరైన మొక్కజొన్న విత్తనాన్ని కనుగొనండి</string>
+    <string name="find_right_seed">స్మార్ట్ విత్తన సిఫార్సు పొందండి</string>
     <string name="btn_start_recommendation">సిఫార్సు ప్రారంభించు</string>
-    <string name="my_crop_status">నా మొక్కజొన్న పంట</string>
+    <string name="my_crop_status">నా పంటలు</string>
 
     <string name="crop_maize">మొక్కజొన్న</string>
     <string name="crop_soybean">సోయాబీన్</string>
@@ -82,6 +82,9 @@
     <string name="btn_find_seeds">🔍 అనుకూల విత్తనాలను కనుగొనండి</string>
 
     <string name="results_title">మొక్కజొన్న విత్తన సిఫార్సులు</string>
+    <string name="results_title_maize">మొక్కజొన్న విత్తన సిఫార్సులు</string>
+    <string name="results_title_soybean">సోయాబీన్ రకం సిఫార్సులు</string>
+    <string name="results_title_cotton">పత్తి రకం సిఫార్సులు</string>
     <string name="results_subtitle">మీ పొలం పరిస్థితుల ఆధారంగా</string>
     <string name="recommended_varieties">సిఫార్సు చేసిన రకాలు</string>
     <string name="btn_view_details">వివరాలు చూడండి</string>

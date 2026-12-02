@@ -1,50 +1,129 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.constraintlayout.widget.ConstraintLayout 
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@drawable/bg_splash_gradient"
-    android:gravity="center"
-    android:orientation="vertical"
-    android:padding="@dimen/spacing_xl">
+    android:background="@drawable/bg_splash_gradient">
 
-    <TextView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="@string/splash_icon"
-        android:textSize="72sp" />
+    <!-- Animated gradient background overlay -->
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:alpha="0.3"
+        android:background="@drawable/bg_splash_gradient" />
 
-    <TextView
-        android:layout_width="wrap_content"
+    <!-- Main content container -->
+    <LinearLayout
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/spacing_md"
-        android:text="@string/splash_title"
-        android:textColor="@color/white"
-        android:textSize="@dimen/text_splash_title"
-        android:textStyle="bold" />
-
-    <TextView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/spacing_md"
         android:gravity="center"
-        android:text="@string/splash_subtitle"
-        android:textColor="#DDFFFFFF"
-        android:textSize="@dimen/text_subtitle"
-        android:lineSpacingExtra="4dp" />
+        android:orientation="vertical"
+        android:padding="@dimen/spacing_xl"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent">
 
+        <!-- Large icon with shadow effect -->
+        <androidx.cardview.widget.CardView
+            android:layout_width="140dp"
+            android:layout_height="140dp"
+            android:layout_marginBottom="@dimen/spacing_lg"
+            app:cardCornerRadius="70dp"
+            app:cardElevation="20dp"
+            app:cardBackgroundColor="@color/white">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:gravity="center"
+                android:text="🌱"
+                android:textSize="80sp" />
+        </androidx.cardview.widget.CardView>
+
+        <!-- App Title with modern styling -->
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/spacing_lg"
+            android:text="@string/splash_title"
+            android:textColor="@color/white"
+            android:textSize="@dimen/text_splash_title"
+            android:textStyle="bold"
+            android:fontFamily="sans-serif-medium"
+            android:letterSpacing="0.02"
+            android:shadowColor="#80000000"
+            android:shadowDx="0"
+            android:shadowDy="4"
+            android:shadowRadius="8" />
+
+        <!-- Subtitle with enhanced readability -->
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/spacing_lg"
+            android:layout_marginStart="@dimen/spacing_lg"
+            android:layout_marginEnd="@dimen/spacing_lg"
+            android:gravity="center"
+            android:text="@string/splash_subtitle"
+            android:textColor="#EEFFFFFF"
+            android:textSize="@dimen/text_splash_subtitle"
+            android:lineSpacingExtra="6dp"
+            android:fontFamily="sans-serif"
+            android:shadowColor="#60000000"
+            android:shadowDx="0"
+            android:shadowDy="2"
+            android:shadowRadius="4" />
+
+        <!-- Research tag -->
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/spacing_md"
+            android:gravity="center"
+            android:text="@string/splash_research"
+            android:textColor="#CCFFFFFF"
+            android:textSize="@dimen/text_caption"
+            android:fontFamily="sans-serif-light"
+            android:alpha="0.9" />
+
+        <!-- Modern loading indicator -->
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/spacing_xxl"
+            android:gravity="center"
+            android:orientation="vertical">
+
+            <ProgressBar
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:indeterminateTint="@color/white"
+                style="?android:attr/progressBarStyle" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/spacing_md"
+                android:text="Loading..."
+                android:textColor="#DDFFFFFF"
+                android:textSize="@dimen/text_body_small"
+                android:fontFamily="sans-serif-light" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <!-- Version info at bottom -->
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/spacing_sm"
-        android:gravity="center"
-        android:text="@string/splash_research"
-        android:textColor="#AAFFFFFF"
-        android:textSize="@dimen/text_caption" />
+        android:layout_marginBottom="@dimen/spacing_lg"
+        android:text="Version 1.0"
+        android:textColor="#99FFFFFF"
+        android:textSize="@dimen/text_small"
+        android:fontFamily="sans-serif-light"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent" />
 
-    <ProgressBar
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/spacing_xxl"
-        android:indeterminateTint="@color/white" />
-
-</LinearLayout>
+</androidx.constraintlayout.widget.ConstraintLayout>

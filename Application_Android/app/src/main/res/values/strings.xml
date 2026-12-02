@@ -1,6 +1,6 @@
 <resources>
     <!-- App -->
-    <string name="app_name">Farmer-Aware</string>
+    <string name="app_name">FarmerAware</string>
     <string name="demo_mode_label">DEMO MODE</string>
     <string name="demo_data_label">Demo data</string>
     <string name="btn_continue">Continue</string>
@@ -17,9 +17,9 @@
 
     <!-- Splash -->
     <string name="splash_icon">🌱</string>
-    <string name="splash_title">Farmer-Aware</string>
-    <string name="splash_subtitle">Farmer-Aware Climate-Adaptive Seed Recommendation</string>
-    <string name="splash_research">Using Retrieval-Augmented Agricultural Knowledge</string>
+    <string name="splash_title">FarmerAware</string>
+    <string name="splash_subtitle">AI-Powered Climate-Adaptive Seed Advisory System</string>
+    <string name="splash_research">Empowering Farmers with Smart Agricultural Intelligence</string>
 
     <!-- Language Selection -->
     <string name="choose_language">Choose your language</string>
@@ -43,7 +43,7 @@
 
     <!-- Registration -->
     <string name="register_title">Create Account</string>
-    <string name="register_subtitle">Join Farmer-Aware</string>
+    <string name="register_subtitle">Join FarmerAware</string>
     <string name="hint_full_name">Full Name</string>
     <string name="hint_mobile">Mobile Number</string>
     <string name="hint_email">Email</string>
@@ -91,9 +91,9 @@
     <string name="humidity_format">Humidity: %1$d%%</string>
     <string name="rain_probability_format">Rain probability: %1$d%%</string>
     <string name="wind_speed_format">Wind: %1$d km/h</string>
-    <string name="find_right_seed">🌽 Find the Right Maize Seed</string>
+    <string name="find_right_seed">Get Smart Seed Recommendation</string>
     <string name="btn_start_recommendation">Start Recommendation</string>
-    <string name="my_crop_status">My Maize Crop</string>
+    <string name="my_crop_status">My Crops</string>
     <string name="sowing_date_label">Sowing Date</string>
     <string name="current_stage_label">Current Stage</string>
     <string name="next_activity_label">Next Activity</string>
@@ -108,12 +108,12 @@
     <string name="status_coming_soon">Coming Soon</string>
 
     <!-- Seed Advisor -->
-    <string name="seed_recommendation">Seed Recommendation</string>
-    <string name="seed_recommendation_desc">Find maize, soybean, or cotton varieties suitable for your farm conditions.</string>
-    <string name="btn_start_maize">Start Maize Recommendation</string>
-    <string name="btn_start_soybean">Start Soybean Recommendation</string>
-    <string name="btn_start_cotton">Start Cotton Recommendation</string>
-    <string name="select_crop">Select a crop to get recommendations</string>
+    <string name="seed_recommendation">Smart Seed Recommendations</string>
+    <string name="seed_recommendation_desc">Get AI-powered variety recommendations tailored to your farm\'s unique conditions and climate patterns.</string>
+    <string name="btn_start_maize">Get Maize Recommendations</string>
+    <string name="btn_start_soybean">Get Soybean Recommendations</string>
+    <string name="btn_start_cotton">Get Cotton Recommendations</string>
+    <string name="select_crop">Select your crop to receive personalized recommendations</string>
 
     <!-- Wizard -->
     <string name="step_format">Step %1$d of %2$d</string>
@@ -200,16 +200,23 @@
     <string name="loading_farm_conditions">Farm Conditions</string>
     <string name="loading_agricultural_knowledge">Agricultural Knowledge</string>
     <string name="loading_variety_matching">Maize Variety Matching</string>
+    <string name="loading_variety_matching_soybean">Soybean Variety Matching</string>
+    <string name="loading_variety_matching_cotton">Cotton Variety Matching</string>
     <string name="loading_recommendation">Recommendation</string>
     <string name="demo_recommendation_engine">Demo recommendation engine</string>
     <string name="loading_real_rag">Retrieving evidence from maize knowledge base…</string>
+    <string name="loading_real_rag_soybean">Retrieving evidence from soybean knowledge base…</string>
+    <string name="loading_real_rag_cotton">Retrieving evidence from cotton knowledge base…</string>
 
     <!-- Results -->
     <string name="results_title">Maize Seed Recommendations</string>
-    <string name="results_subtitle">Based on your farm conditions</string>
-    <string name="recommended_varieties">Recommended Varieties</string>
-    <string name="suitability_high">HIGH</string>
-    <string name="suitability_moderate">MODERATE</string>
+    <string name="results_title_maize">Maize Seed Recommendations</string>
+    <string name="results_title_soybean">Soybean Variety Recommendations</string>
+    <string name="results_title_cotton">Cotton Variety Recommendations</string>
+    <string name="results_subtitle">Personalized for your farm conditions</string>
+    <string name="recommended_varieties">Recommended Varieties for You</string>
+    <string name="suitability_high">HIGHLY SUITABLE</string>
+    <string name="suitability_moderate">MODERATELY SUITABLE</string>
     <string name="reason_season_match">✓ Matches selected season</string>
     <string name="reason_maturity_match">✓ Meets maturity requirement</string>
     <string name="reason_regional_evidence">✓ Relevant regional evidence available</string>
@@ -297,7 +304,7 @@
     <string name="demo_source">Source data from the project dataset.</string>
 
     <!-- How It Works / RAG -->
-    <string name="how_it_works">How does Farmer-Aware work?</string>
+    <string name="how_it_works">How does FarmerAware work?</string>
     <string name="rag_step_farmer">👨‍🌾 Farmer Input</string>
     <string name="rag_step_extraction">📋 Farm Condition Extraction</string>
     <string name="rag_step_filtering">🔎 Metadata Filtering</string>
@@ -377,9 +384,9 @@
     <string name="advisories_label">Advisories</string>
 
     <!-- About -->
-    <string name="about_title">About Farmer-Aware</string>
-    <string name="project_full_title">Farmer-Aware Climate-Adaptive Seed Recommendation Using Retrieval-Augmented Agricultural Knowledge</string>
-    <string name="project_objective">To help farmers make context-aware seed selection decisions by retrieving and reasoning over documented agricultural knowledge relevant to their farm conditions.</string>
+    <string name="about_title">About FarmerAware</string>
+    <string name="project_full_title">Climate-Adaptive Seed Recommendation Using Retrieval-Augmented Agricultural Knowledge</string>
+    <string name="project_objective">To help farmers make context-aware seed selection decisions by retrieving and reasoning over documented agricultural knowledge relevant to their specific farm conditions.</string>
     <string name="current_impl">Current Implementation</string>
     <string name="future_impl">Future Implementation</string>
     <string name="technology_stack">Technology Stack</string>
@@ -437,14 +444,14 @@
 
     <!-- Additional UI Strings -->
     <string name="yield_label">Yield</string>
-    <string name="loading_title">Finding Suitable Varieties</string>
+    <string name="loading_title">Finding Best Seed Varieties</string>
     <string name="loading_disclaimer">Recommendations are based on available agricultural evidence. Consult local experts for additional advice.</string>
     <string name="results_count">%1$d varieties found</string>
     <string name="variety_details">Variety Details</string>
-    <string name="crop_health_subtitle">Maize disease knowledge base</string>
+    <string name="crop_health_subtitle">AI-powered crop disease knowledge base</string>
     <string name="label_email">Email</string>
     <string name="change_language">Change Language</string>
-    <string name="app_full_title">Farmer-Aware Climate-Adaptive Seed Recommendation\nUsing Retrieval-Augmented Agricultural Knowledge</string>
+    <string name="app_full_title">FarmerAware — Climate-Adaptive Seed Recommendation\nUsing Retrieval-Augmented Agricultural Knowledge</string>
     <string name="how_step_1_title">1. Tell us about your farm</string>
     <string name="how_step_1_desc">Share your location, soil type, water availability, season, and any climate risks you face.</string>
     <string name="how_step_2_title">2. We search agricultural knowledge</string>
@@ -457,4 +464,46 @@
     <string name="ready_to_find_desc">Press \"Find Suitable Seeds\" below. The system will search agricultural knowledge matching your conditions and recommend suitable maize varieties.</string>
     <string name="days">days</string>
     <string name="coming_soon_text">Coming Soon</string>
+
+    <!-- Recommendation History -->
+    <string name="history_title">Recommendation History</string>
+    <string name="history_empty">No recommendations yet.\nComplete a seed recommendation to see it here.</string>
+    <string name="history_item_format">%1$s · %2$d varieties</string>
+    <string name="history_view">View</string>
+    <string name="history_delete">Delete</string>
+    <string name="btn_history">My Recommendations</string>
+
+    <!-- Edit Profile -->
+    <string name="edit_profile_title">Edit Profile</string>
+    <string name="edit_profile_hint_name">Full Name</string>
+    <string name="edit_profile_hint_mobile">Mobile Number</string>
+    <string name="edit_profile_hint_village">Village</string>
+    <string name="edit_profile_saving">Saving changes…</string>
+    <string name="edit_profile_saved">Profile updated successfully</string>
+    <string name="edit_profile_failed">Could not update profile. Please try again.</string>
+
+    <!-- Crop Calendar (real) -->
+    <string name="calendar_sowing_date">Sowing Date</string>
+    <string name="calendar_change_date">Change Date</string>
+    <string name="calendar_current_stage">CURRENT STAGE</string>
+    <string name="calendar_no_date_set">Set your sowing date to track crop growth</string>
+    <string name="calendar_day_format">Day %1$d – %2$d</string>
+    <string name="calendar_days_elapsed">%1$d days since sowing</string>
+
+    <!-- Crop Health Search -->
+    <string name="search_symptoms_hint">Search symptoms, disease or crop…</string>
+    <string name="filter_all">All</string>
+    <string name="symptom_search_no_results">No matching diseases found. Try different keywords.</string>
+    <string name="disease_symptoms_label">Symptoms</string>
+    <string name="disease_management_label">Management</string>
+
+    <!-- Share & Compare -->
+    <string name="btn_share_pdf">Share PDF</string>
+    <string name="btn_compare">Compare</string>
+    <string name="share_pdf_done">Recommendation PDF saved</string>
+    <string name="share_pdf_failed">Could not create PDF. Please try again.</string>
+    <string name="compare_title">Compare Varieties</string>
+    <string name="compare_select_hint">Select up to 3 varieties, then press Compare</string>
+    <string name="compare_selected_btn">Compare Selected (%1$d)</string>
+    <string name="compare_limit">You can compare up to 3 varieties</string>
 </resources>

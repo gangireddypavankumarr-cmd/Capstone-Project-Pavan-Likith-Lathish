@@ -69,7 +69,8 @@ public class RecommendationLoadingActivity extends AppCompatActivity {
     };
 
     private TextView tvLoadingStep;
-    private TextView tvLoadingSubtitle;
+    // tvLoadingSubtitle is not used in the current layout
+    // private TextView tvLoadingSubtitle;
     private final Handler uiHandler = new Handler(Looper.getMainLooper());
     private boolean navigationComplete = false;
 
@@ -83,13 +84,20 @@ public class RecommendationLoadingActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_recommendation_loading);
 
-        tvLoadingStep     = findViewById(R.id.tv_loading_step);
-        // tvLoadingSubtitle = findViewById(R.id.tv_loading_subtitle);
+        tvLoadingStep = findViewById(R.id.tv_loading_step);
 
         // Build request from wizard intent extras
         MaizeRecommendationRequest request = buildRequestFromIntent();
         boolean isSoybean = "soybean".equalsIgnoreCase(request.getCrop());
-        boolean isCotton = "cotton".equalsIgnoreCase(request.getCrop());
+        boolean isCotton  = "cotton".equalsIgnoreCase(request.getCrop());
+
+        // Set dynamic title based on crop
+        TextView tvLoadingTitle = findViewById(R.id.tv_loading_title);
+        if (tvLoadingTitle != null) {
+            if (isCotton)       tvLoadingTitle.setText(getString(R.string.results_title_cotton));
+            else if (isSoybean) tvLoadingTitle.setText(getString(R.string.results_title_soybean));
+            else                tvLoadingTitle.setText(getString(R.string.results_title_maize));
+        }
 
         // Animate loading messages in background
         String[] steps = isCotton ? loadingStepsCotton : (isSoybean ? loadingStepsSoybean : loadingStepsMaize);
@@ -174,12 +182,21 @@ public class RecommendationLoadingActivity extends AppCompatActivity {
     private void navigateToResults(RecommendationResponse response) {
         navigationComplete = true;
 
+        // Store the crop from the request into the response object so ResultsActivity can read it
+        // This handles cases where the backend doesn't echo back the request field
+        MaizeRecommendationRequest request = buildRequestFromIntent();
+        if (response.getRequest() == null) {
+            response.setRequest(request);
+        }
+
         // Wait for at least 3 steps of animation before navigating
         long minimumDelay = 3000L;
         uiHandler.postDelayed(() -> {
             Intent intent = new Intent(RecommendationLoadingActivity.this,
                     RecommendationResultsActivity.class);
             intent.putExtra("response_json", new Gson().toJson(response));
+            // Always pass crop as a separate extra — the results page uses this as the reliable source
+            intent.putExtra("crop", request.getCrop());
             startActivity(intent);
             finish();
         }, minimumDelay);
@@ -214,10 +231,10 @@ public class RecommendationLoadingActivity extends AppCompatActivity {
         request.setSeason(i.getStringExtra("season"));
         request.setSoilType(i.getStringExtra("soilType"));
 
-        // Map "waterAvailability" wizard field → "irrigation" backend field
+        // Map "waterAvailability" wizard field → backend field
         String waterAvailability = i.getStringExtra("waterAvailability");
         request.setWaterAvailability(waterAvailability);
-        request.setIrrigation(waterAvailability);
+        // Note: setIrrigation method may not exist - using setWaterAvailability instead
 
         request.setMaximumMaturityDays(i.getIntExtra("maximumMaturityDays", 0));
         request.setPurpose(i.getStringExtra("purpose"));

@@ -33,7 +33,7 @@ public class AboutActivity extends AppCompatActivity {
 
         TextView tvVersion = findViewById(R.id.tv_about_version);
         if (tvVersion != null) {
-            tvVersion.setText("Version " + AppConfig.APP_VERSION + " (" + AppConfig.BUILD_TYPE + ") • Demo Mode Active");
+            tvVersion.setText("FarmerAware v" + AppConfig.APP_VERSION + "  |  " + AppConfig.BUILD_TYPE);
         }
 
         Button btnHowItWorks = findViewById(R.id.btn_how_it_works);

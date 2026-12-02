@@ -407,7 +407,7 @@
                     app:backgroundTint="@null"
                     android:text="@string/btn_view_crop_plan"
                     android:textAllCaps="false"
-                    android:textColor="@color/primary"
+                    android:textColor="@color/white"
                     android:textSize="@dimen/text_body" />
 
                 <Button

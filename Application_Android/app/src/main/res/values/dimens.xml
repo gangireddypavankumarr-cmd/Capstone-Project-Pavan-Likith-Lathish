@@ -1,55 +1,110 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Margins and Padding -->
+    <!-- Modern Spacing System -->
+    <dimen name="spacing_xxs">2dp</dimen>
     <dimen name="spacing_xs">4dp</dimen>
     <dimen name="spacing_sm">8dp</dimen>
     <dimen name="spacing_md">16dp</dimen>
     <dimen name="spacing_lg">24dp</dimen>
     <dimen name="spacing_xl">32dp</dimen>
     <dimen name="spacing_xxl">48dp</dimen>
+    <dimen name="spacing_xxxl">64dp</dimen>
 
-    <!-- Card -->
-    <dimen name="card_radius">12dp</dimen>
-    <dimen name="card_elevation">2dp</dimen>
-    <dimen name="card_padding">16dp</dimen>
+    <!-- Modern Card Design -->
+    <dimen name="card_radius">20dp</dimen>
+    <dimen name="card_radius_large">24dp</dimen>
+    <dimen name="card_radius_small">16dp</dimen>
+    <dimen name="card_elevation">8dp</dimen>
+    <dimen name="card_elevation_hover">16dp</dimen>
+    <dimen name="card_padding">20dp</dimen>
+    <dimen name="card_padding_large">24dp</dimen>
 
-    <!-- Button -->
-    <dimen name="button_height">52dp</dimen>
-    <dimen name="button_radius">26dp</dimen>
-    <dimen name="button_padding_h">24dp</dimen>
+    <!-- Glossy Button Design -->
+    <dimen name="button_height">56dp</dimen>
+    <dimen name="button_height_large">64dp</dimen>
+    <dimen name="button_height_small">48dp</dimen>
+    <dimen name="button_radius">28dp</dimen>
+    <dimen name="button_radius_large">32dp</dimen>
+    <dimen name="button_padding_h">32dp</dimen>
+    <dimen name="button_elevation">6dp</dimen>
 
-    <!-- Text Sizes -->
-    <dimen name="text_headline">24sp</dimen>
-    <dimen name="text_title">20sp</dimen>
-    <dimen name="text_subtitle">16sp</dimen>
-    <dimen name="text_body">14sp</dimen>
-    <dimen name="text_caption">12sp</dimen>
-    <dimen name="text_small">10sp</dimen>
-    <dimen name="text_splash_title">32sp</dimen>
+    <!-- Modern Text Sizes -->
+    <dimen name="text_display">36sp</dimen>
+    <dimen name="text_headline">28sp</dimen>
+    <dimen name="text_title">24sp</dimen>
+    <dimen name="text_subtitle">18sp</dimen>
+    <dimen name="text_body">16sp</dimen>
+    <dimen name="text_body_small">14sp</dimen>
+    <dimen name="text_caption">13sp</dimen>
+    <dimen name="text_small">11sp</dimen>
+    <dimen name="text_splash_title">48sp</dimen>
+    <dimen name="text_splash_subtitle">20sp</dimen>
 
-    <!-- Input -->
-    <dimen name="input_height">52dp</dimen>
-    <dimen name="input_radius">8dp</dimen>
+    <!-- Input Fields - Modern -->
+    <dimen name="input_height">58dp</dimen>
+    <dimen name="input_radius">16dp</dimen>
+    <dimen name="input_padding_h">20dp</dimen>
+    <dimen name="input_padding_v">16dp</dimen>
+    <dimen name="input_border_width">2dp</dimen>
 
-    <!-- Icons -->
-    <dimen name="icon_sm">24dp</dimen>
-    <dimen name="icon_md">36dp</dimen>
-    <dimen name="icon_lg">48dp</dimen>
-    <dimen name="icon_xl">64dp</dimen>
-    <dimen name="icon_splash">96dp</dimen>
+    <!-- Icons - Larger and More Prominent -->
+    <dimen name="icon_xs">20dp</dimen>
+    <dimen name="icon_sm">28dp</dimen>
+    <dimen name="icon_md">40dp</dimen>
+    <dimen name="icon_lg">56dp</dimen>
+    <dimen name="icon_xl">72dp</dimen>
+    <dimen name="icon_xxl">96dp</dimen>
+    <dimen name="icon_splash">120dp</dimen>
 
-    <!-- Wizard -->
-    <dimen name="wizard_progress_height">4dp</dimen>
-    <dimen name="wizard_step_icon">40dp</dimen>
+    <!-- Wizard - Enhanced -->
+    <dimen name="wizard_progress_height">6dp</dimen>
+    <dimen name="wizard_step_icon">48dp</dimen>
+    <dimen name="wizard_step_icon_large">64dp</dimen>
 
-    <!-- Bottom Navigation -->
-    <dimen name="bottom_nav_height">56dp</dimen>
+    <!-- Bottom Navigation - Modern -->
+    <dimen name="bottom_nav_height">72dp</dimen>
+    <dimen name="bottom_nav_icon">28dp</dimen>
+    <dimen name="bottom_nav_elevation">16dp</dimen>
 
-    <!-- Crop Card -->
-    <dimen name="crop_card_icon">48dp</dimen>
+    <!-- Crop Card - Enhanced -->
+    <dimen name="crop_card_icon">64dp</dimen>
+    <dimen name="crop_card_height">180dp</dimen>
+    <dimen name="crop_card_radius">24dp</dimen>
 
-    <!-- Suitability Badge -->
-    <dimen name="badge_padding_h">12dp</dimen>
-    <dimen name="badge_padding_v">4dp</dimen>
-    <dimen name="badge_radius">16dp</dimen>
+    <!-- Badge - Modern Glossy -->
+    <dimen name="badge_padding_h">16dp</dimen>
+    <dimen name="badge_padding_v">6dp</dimen>
+    <dimen name="badge_radius">20dp</dimen>
+    <dimen name="badge_radius_small">16dp</dimen>
+
+    <!-- Weather Card -->
+    <dimen name="weather_icon">80dp</dimen>
+    <dimen name="weather_card_height">160dp</dimen>
+
+    <!-- Recommendation Item -->
+    <dimen name="recommendation_card_height">140dp</dimen>
+    <dimen name="recommendation_icon">56dp</dimen>
+
+    <!-- Fab Button -->
+    <dimen name="fab_size">64dp</dimen>
+    <dimen name="fab_margin">24dp</dimen>
+    <dimen name="fab_elevation">12dp</dimen>
+
+    <!-- Header -->
+    <dimen name="header_height">72dp</dimen>
+    <dimen name="header_height_large">88dp</dimen>
+
+    <!-- Avatar -->
+    <dimen name="avatar_small">36dp</dimen>
+    <dimen name="avatar_medium">48dp</dimen>
+    <dimen name="avatar_large">72dp</dimen>
+
+    <!-- Border Width -->
+    <dimen name="border_width_thin">1dp</dimen>
+    <dimen name="border_width_medium">2dp</dimen>
+    <dimen name="border_width_thick">3dp</dimen>
+
+    <!-- Shimmer Loading -->
+    <dimen name="shimmer_height">120dp</dimen>
+    <dimen name="shimmer_radius">16dp</dimen>
 </resources>

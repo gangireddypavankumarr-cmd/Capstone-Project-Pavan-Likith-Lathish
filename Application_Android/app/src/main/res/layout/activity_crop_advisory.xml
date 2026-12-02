@@ -10,7 +10,7 @@
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@color/primary"
+        android:background="@drawable/bg_splash_gradient"
         android:gravity="center_vertical"
         android:orientation="horizontal"
         android:padding="@dimen/spacing_md">
@@ -46,7 +46,7 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="🌽 Seasonal Crop Management Advisory"
+            android:text="Seasonal Crop Management Advisory"
             android:textColor="@color/primary_dark"
             android:textSize="@dimen/text_subtitle"
             android:textStyle="bold" />
@@ -55,7 +55,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="2dp"
-            android:text="Timely agronomic recommendations for maize cultivation based on current weather and growth stages."
+            android:text="Timely agronomic recommendations based on current weather and growth stages."
             android:textColor="@color/text_secondary"
             android:textSize="@dimen/text_caption" />
     </LinearLayout>

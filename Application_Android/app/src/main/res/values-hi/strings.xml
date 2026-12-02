@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">फार्मर-अवेयर</string>
+    <string name="app_name">FarmerAware</string>
     <string name="demo_mode_label">डेमो मोड</string>
     <string name="demo_data_label">डेमो डेटा</string>
     <string name="btn_continue">जारी रखें</string>
@@ -15,9 +15,9 @@
     <string name="loading">लोड हो रहा है…</string>
     <string name="ok">ठीक है</string>
 
-    <string name="splash_title">फार्मर-अवेयर</string>
-    <string name="splash_subtitle">किसान-जागरूक जलवायु-अनुकूल बीज सिफारिश</string>
-    <string name="splash_research">रिट्रीवल-ऑगमेंटेड कृषि ज्ञान का उपयोग करके</string>
+    <string name="splash_title">FarmerAware</string>
+    <string name="splash_subtitle">AI-संचालित जलवायु-अनुकूल बीज सलाह प्रणाली</string>
+    <string name="splash_research">स्मार्ट कृषि ज्ञान से किसानों को सशक्त बनाना</string>
 
     <string name="choose_language">अपनी भाषा चुनें</string>
     <string name="login_title">वापस स्वागत है</string>
@@ -56,9 +56,9 @@
     <string name="greeting_evening">शुभ संध्या, %1$s</string>
     <string name="weather_title">मौसम</string>
     <string name="demo_weather_label">डेमो मौसम डेटा</string>
-    <string name="find_right_seed">🌽 सही मक्का बीज खोजें</string>
+    <string name="find_right_seed">स्मार्ट बीज सिफारिश पाएं</string>
     <string name="btn_start_recommendation">सिफारिश शुरू करें</string>
-    <string name="my_crop_status">मेरी मक्का फसल</string>
+    <string name="my_crop_status">मेरी फसलें</string>
 
     <string name="crop_maize">मक्का</string>
     <string name="crop_soybean">सोयाबीन</string>
@@ -82,6 +82,9 @@
     <string name="btn_find_seeds">🔍 उपयुक्त बीज खोजें</string>
 
     <string name="results_title">मक्का बीज सिफारिशें</string>
+    <string name="results_title_maize">मक्का बीज सिफारिशें</string>
+    <string name="results_title_soybean">सोयाबीन किस्म सिफारिशें</string>
+    <string name="results_title_cotton">कपास किस्म सिफारिशें</string>
     <string name="results_subtitle">आपके खेत की स्थितियों के आधार पर</string>
     <string name="recommended_varieties">सिफारिश की गई किस्में</string>
     <string name="btn_view_details">विवरण देखें</string>

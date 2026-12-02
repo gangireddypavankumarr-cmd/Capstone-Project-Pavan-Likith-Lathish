@@ -48,6 +48,7 @@ public class SettingsActivity extends AppCompatActivity {
         Button btnChangeLanguage = findViewById(R.id.btn_change_language);
         btnChangeLanguage.setOnClickListener(v -> {
             Intent intent = new Intent(this, LanguageSelectionActivity.class);
+            intent.putExtra("from_settings", true);
             startActivity(intent);
         });
 
@@ -99,7 +100,7 @@ public class SettingsActivity extends AppCompatActivity {
 
         // Version info
         TextView tvVersion = findViewById(R.id.tv_settings_app_version);
-        tvVersion.setText("Farmer-Aware v" + AppConfig.APP_VERSION + " (" + AppConfig.BUILD_TYPE + ")");
+        tvVersion.setText("FarmerAware v" + AppConfig.APP_VERSION + "  |  " + AppConfig.BUILD_TYPE);
     }
 
     @Override

@@ -66,10 +66,17 @@ public class RecommendationWizardActivity extends AppCompatActivity {
 
         viewPager = findViewById(R.id.view_pager);
         progressBar = findViewById(R.id.progress_bar);
-        tvStepInfo = findViewById(R.id.tv_step_info);
+        tvStepInfo  = findViewById(R.id.tv_step_info);
         tvStepTitle = findViewById(R.id.tv_step_title);
-        btnBack = findViewById(R.id.btn_back);
-        btnNext = findViewById(R.id.btn_next);
+        btnBack     = findViewById(R.id.btn_back);
+        btnNext     = findViewById(R.id.btn_next);
+
+        // Show crop name in header
+        TextView tvCropLabel = findViewById(R.id.tv_crop_label);
+        if (tvCropLabel != null && crop != null) {
+            String display = crop.substring(0, 1).toUpperCase() + crop.substring(1).toLowerCase();
+            tvCropLabel.setText(display + " Seed Recommendation");
+        }
 
         // Setup ViewPager
         viewPager.setAdapter(new WizardPagerAdapter(this));

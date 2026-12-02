@@ -72,6 +72,29 @@
             android:name=".ui.recommendation.EvidenceActivity"
             android:theme="@style/Theme.SeedAdviosory" />
 
+        <activity
+            android:name=".ui.recommendation.HistoryActivity"
+            android:theme="@style/Theme.SeedAdviosory" />
+
+        <activity
+            android:name=".ui.recommendation.CompareActivity"
+            android:theme="@style/Theme.SeedAdviosory" />
+
+        <activity
+            android:name=".ui.profile.EditProfileActivity"
+            android:theme="@style/Theme.SeedAdviosory" />
+
+        <!-- FileProvider for sharing generated PDFs -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.fileprovider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/file_paths" />
+        </provider>
+
         <!-- Supporting Screens -->
         <activity
             android:name=".ui.calendar.CropCalendarActivity"

@@ -1,65 +1,124 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Primary Green Theme -->
-    <color name="primary">#2E7D32</color>
-    <color name="primary_dark">#1B5E20</color>
-    <color name="primary_light">#4CAF50</color>
-    <color name="primary_very_light">#C8E6C9</color>
+    <!-- Modern Vibrant Green Theme with Glossy Effects -->
+    <color name="primary">#00C853</color>
+    <color name="primary_dark">#00A843</color>
+    <color name="primary_light">#5EFC82</color>
+    <color name="primary_very_light">#B9F6CA</color>
     <color name="primary_surface">#E8F5E9</color>
+    <color name="primary_gradient_start">#00E676</color>
+    <color name="primary_gradient_end">#00C853</color>
 
-    <!-- Secondary Earth Tones -->
-    <color name="secondary">#8D6E63</color>
-    <color name="secondary_dark">#5D4037</color>
-    <color name="secondary_light">#BCAAA4</color>
+    <!-- Vibrant Secondary Colors -->
+    <color name="secondary">#FF6D00</color>
+    <color name="secondary_dark">#E65100</color>
+    <color name="secondary_light">#FF9E40</color>
+    <color name="secondary_gradient_start">#FF9100</color>
+    <color name="secondary_gradient_end">#FF6D00</color>
 
-    <!-- Accent -->
-    <color name="accent">#FF8F00</color>
-    <color name="accent_light">#FFE082</color>
+    <!-- Accent Colors - Electric Blue -->
+    <color name="accent">#2979FF</color>
+    <color name="accent_light">#75A7FF</color>
+    <color name="accent_dark">#1E5FCC</color>
 
-    <!-- Backgrounds -->
-    <color name="background">#FAFAFA</color>
+    <!-- Modern Backgrounds with Depth -->
+    <color name="background">#F5F7FA</color>
+    <color name="background_gradient_start">#FFFFFF</color>
+    <color name="background_gradient_end">#F0F4F8</color>
     <color name="surface">#FFFFFF</color>
     <color name="card_background">#FFFFFF</color>
+    <color name="card_shadow">#1A000000</color>
 
-    <!-- Text -->
-    <color name="text_primary">#212121</color>
-    <color name="text_secondary">#757575</color>
-    <color name="text_hint">#9E9E9E</color>
+    <!-- Rich Text Colors -->
+    <color name="text_primary">#1A202C</color>
+    <color name="text_secondary">#4A5568</color>
+    <color name="text_tertiary">#718096</color>
+    <color name="text_hint">#A0AEC0</color>
     <color name="text_on_primary">#FFFFFF</color>
     <color name="text_on_dark">#FFFFFF</color>
+    <color name="text_on_secondary">#FFFFFF</color>
 
-    <!-- Status Colors -->
-    <color name="success">#2E7D32</color>
-    <color name="warning">#F57F17</color>
-    <color name="error">#C62828</color>
-    <color name="info">#1565C0</color>
+    <!-- Vibrant Status Colors -->
+    <color name="success">#00E676</color>
+    <color name="success_dark">#00C853</color>
+    <color name="success_bg">#E8F5E9</color>
+    <color name="warning">#FFB300</color>
+    <color name="warning_dark">#FF8F00</color>
+    <color name="warning_bg">#FFF8E1</color>
+    <color name="error">#FF1744</color>
+    <color name="error_dark">#D50000</color>
+    <color name="error_bg">#FFEBEE</color>
+    <color name="info">#00B0FF</color>
+    <color name="info_dark">#0091EA</color>
+    <color name="info_bg">#E1F5FE</color>
 
-    <!-- Suitability -->
-    <color name="suitability_high">#2E7D32</color>
-    <color name="suitability_high_bg">#E8F5E9</color>
-    <color name="suitability_moderate">#F57F17</color>
-    <color name="suitability_moderate_bg">#FFF8E1</color>
+    <!-- Crop-Specific Vibrant Colors -->
+    <color name="maize">#FFD600</color>
+    <color name="maize_dark">#FFC107</color>
+    <color name="maize_light">#FFEA00</color>
+    <color name="soybean">#76FF03</color>
+    <color name="soybean_dark">#64DD17</color>
+    <color name="soybean_light">#B2FF59</color>
+    <color name="cotton">#FFFFFF</color>
+    <color name="cotton_dark">#F5F5F5</color>
+    <color name="cotton_accent">#E3F2FD</color>
 
-    <!-- Demo -->
-    <color name="demo_badge">#FF6F00</color>
-    <color name="demo_badge_bg">#FFF3E0</color>
+    <!-- Suitability with Glossy Effects -->
+    <color name="suitability_high">#00E676</color>
+    <color name="suitability_high_bg">#C8E6C9</color>
+    <color name="suitability_high_border">#4CAF50</color>
+    <color name="suitability_moderate">#FFB300</color>
+    <color name="suitability_moderate_bg">#FFE082</color>
+    <color name="suitability_moderate_border">#FFA000</color>
 
-    <!-- Season -->
-    <color name="kharif">#1565C0</color>
-    <color name="rabi">#6A1B9A</color>
-    <color name="spring">#2E7D32</color>
+    <!-- Demo Badge - Vibrant Orange -->
+    <color name="demo_badge">#FF6D00</color>
+    <color name="demo_badge_bg">#FFE0B2</color>
+    <color name="demo_badge_border">#FF9100</color>
 
-    <!-- Misc -->
-    <color name="divider">#E0E0E0</color>
-    <color name="ripple">#1A2E7D32</color>
-    <color name="splash_bg">#1B5E20</color>
-    <color name="status_bar">#1B5E20</color>
+    <!-- Season Colors - More Vibrant -->
+    <color name="kharif">#2979FF</color>
+    <color name="kharif_light">#82B1FF</color>
+    <color name="rabi">#D500F9</color>
+    <color name="rabi_light">#E254FF</color>
+    <color name="spring">#00E676</color>
+    <color name="spring_light">#69F0AE</color>
 
-    <!-- Coming Soon -->
-    <color name="coming_soon_bg">#F5F5F5</color>
-    <color name="coming_soon_text">#9E9E9E</color>
+    <!-- Modern UI Elements -->
+    <color name="divider">#E2E8F0</color>
+    <color name="divider_light">#F7FAFC</color>
+    <color name="ripple">#1A00C853</color>
+    <color name="splash_bg">#00C853</color>
+    <color name="status_bar">#00A843</color>
+    <color name="overlay">#80000000</color>
+    <color name="overlay_light">#40000000</color>
+
+    <!-- Coming Soon - Softer -->
+    <color name="coming_soon_bg">#F7FAFC</color>
+    <color name="coming_soon_text">#A0AEC0</color>
+    <color name="coming_soon_border">#E2E8F0</color>
+
+    <!-- Gradient Overlays for Glossy Effect -->
+    <color name="gradient_overlay_start">#00FFFFFF</color>
+    <color name="gradient_overlay_end">#20FFFFFF</color>
+    <color name="shimmer_start">#00FFFFFF</color>
+    <color name="shimmer_end">#80FFFFFF</color>
+
+    <!-- Input Fields -->
+    <color name="input_background">#F7FAFC</color>
+    <color name="input_border">#E2E8F0</color>
+    <color name="input_border_focused">#00C853</color>
+    <color name="input_error">#FF1744</color>
+
+    <!-- Button States -->
+    <color name="button_primary">#00C853</color>
+    <color name="button_primary_pressed">#00A843</color>
+    <color name="button_secondary">#FF6D00</color>
+    <color name="button_secondary_pressed">#E65100</color>
+    <color name="button_disabled">#CBD5E0</color>
 
     <!-- Legacy colors for compatibility -->
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
+    <color name="transparent">#00000000</color>
 </resources>

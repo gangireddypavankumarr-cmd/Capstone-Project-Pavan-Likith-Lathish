@@ -3,6 +3,7 @@ package com.farm.seedadviosory.data.remote;
 import com.farm.seedadviosory.data.model.Farmer;
 import com.farm.seedadviosory.data.model.FarmerRequest;
 import com.farm.seedadviosory.data.model.MaizeRecommendationRequest;
+import com.farm.seedadviosory.data.model.NotificationItem;
 import com.farm.seedadviosory.data.model.RecommendationResponse;
 import com.farm.seedadviosory.data.model.WeatherInfo;
 import com.farm.seedadviosory.data.model.MaizeVariety;
@@ -48,6 +49,17 @@ public interface ApiService {
     /** GET /api/weather?state=X&district=Y — get weather for farmer's location */
     @GET("api/weather")
     Call<WeatherInfo> getWeather(
+            @Query("state") String state,
+            @Query("district") String district
+    );
+
+    // ----------------------------------------------------------------
+    // Notifications API
+    // ----------------------------------------------------------------
+
+    /** GET /api/notifications?state=X&district=Y — weather-driven advisories */
+    @GET("api/notifications")
+    Call<java.util.List<NotificationItem>> getNotifications(
             @Query("state") String state,
             @Query("district") String district
     );

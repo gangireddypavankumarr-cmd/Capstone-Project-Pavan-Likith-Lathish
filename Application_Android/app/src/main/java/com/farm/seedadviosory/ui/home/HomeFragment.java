@@ -63,7 +63,8 @@ public class HomeFragment extends Fragment {
     private TextView tvHumidity;
     private TextView tvRain;
     private TextView tvWind;
-    private TextView tvWeatherLastUpdated;
+    // tvWeatherLastUpdated is not in the current layout
+    // private TextView tvWeatherLastUpdated;
     private TextView tvSowingDate;
     private TextView tvCurrentStage;
     private TextView tvNextActivity;
@@ -151,8 +152,11 @@ public class HomeFragment extends Fragment {
 
         Button btnCropPlan = view.findViewById(R.id.btn_view_crop_plan);
         if (btnCropPlan != null) {
-            btnCropPlan.setOnClickListener(v ->
-                    startActivity(new Intent(requireContext(), CropCalendarActivity.class)));
+            btnCropPlan.setOnClickListener(v -> {
+                Intent intent = new Intent(requireContext(), CropCalendarActivity.class);
+                intent.putExtra("crop", prefs.getPrimaryCrop());
+                startActivity(intent);
+            });
         }
 
         Button btnAdvisories = view.findViewById(R.id.btn_view_crop_advisories);
@@ -354,10 +358,7 @@ public class HomeFragment extends Fragment {
         if (tvWind != null) {
             tvWind.setText(getString(R.string.wind_speed_format, (int) weather.getWindSpeed()));
         }
-        if (tvWeatherLastUpdated != null && weather.getLastUpdated() != null) {
-            tvWeatherLastUpdated.setText("Updated: " + formatTimestamp(weather.getLastUpdated()));
-            tvWeatherLastUpdated.setVisibility(View.VISIBLE);
-        }
+        // tvWeatherLastUpdated removed — view ID not in current layout
     }
 
     private void showWeatherLoading() {

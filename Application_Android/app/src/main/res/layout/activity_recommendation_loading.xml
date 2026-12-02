@@ -2,41 +2,44 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/background"
+    android:background="@drawable/bg_splash_gradient"
     android:gravity="center"
     android:orientation="vertical"
     android:padding="@dimen/spacing_xl">
 
     <ProgressBar
-        android:layout_width="64dp"
-        android:layout_height="64dp"
-        android:indeterminateTint="@color/primary" />
+        android:layout_width="80dp"
+        android:layout_height="80dp"
+        android:indeterminateTint="@color/white" />
 
     <TextView
+        android:id="@+id/tv_loading_title"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="@dimen/spacing_xl"
         android:text="@string/loading_title"
-        android:textColor="@color/text_primary"
+        android:textColor="@color/white"
         android:textSize="@dimen/text_title"
-        android:textStyle="bold" />
+        android:textStyle="bold"
+        android:gravity="center" />
 
     <TextView
         android:id="@+id/tv_loading_step"
-        android:layout_width="wrap_content"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="@dimen/spacing_md"
         android:gravity="center"
-        android:textColor="@color/text_secondary"
-        android:textSize="@dimen/text_body" />
+        android:textColor="#DDFFFFFF"
+        android:textSize="@dimen/text_body"
+        android:lineSpacingExtra="4dp" />
 
     <TextView
-        android:layout_width="wrap_content"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="@dimen/spacing_xxl"
         android:gravity="center"
         android:text="@string/loading_disclaimer"
-        android:textColor="@color/text_hint"
+        android:textColor="#99FFFFFF"
         android:textSize="@dimen/text_caption"
         android:lineSpacingExtra="4dp" />
 </LinearLayout>

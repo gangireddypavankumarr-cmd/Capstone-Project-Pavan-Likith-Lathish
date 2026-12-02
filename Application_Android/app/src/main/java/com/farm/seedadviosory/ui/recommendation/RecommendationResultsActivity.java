@@ -2,13 +2,16 @@ package com.farm.seedadviosory.ui.recommendation;
 
 import android.content.Context;
 import android.content.Intent;
+import android.net.Uri;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.content.FileProvider;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
@@ -16,12 +19,22 @@ import com.farm.seedadviosory.R;
 import com.farm.seedadviosory.data.model.RecommendationResponse;
 import com.farm.seedadviosory.ui.recommendation.adapter.RecommendationAdapter;
 import com.farm.seedadviosory.utils.LocaleHelper;
+import com.farm.seedadviosory.utils.RecommendationHistoryManager;
+import com.farm.seedadviosory.utils.RecommendationPdfGenerator;
 import com.google.gson.Gson;
+
+import java.io.File;
 
 /**
  * Displays recommendation results from the wizard.
+ * Also: saves the result to history, supports PDF sharing
+ * and variety comparison.
  */
 public class RecommendationResultsActivity extends AppCompatActivity {
+
+    private String responseJson;
+    private RecommendationResponse response;
+    private String cropFinal;
 
     @Override
     protected void attachBaseContext(Context newBase) {
@@ -33,11 +46,34 @@ public class RecommendationResultsActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_recommendation_results);
 
-        String responseJson = getIntent().getStringExtra("response_json");
-        RecommendationResponse response = new Gson().fromJson(responseJson, RecommendationResponse.class);
+        responseJson = getIntent().getStringExtra("response_json");
+        response = new Gson().fromJson(responseJson, RecommendationResponse.class);
+
+        // Read crop from the dedicated intent extra (most reliable source).
+        // Fall back to the response request object only if the extra is missing.
+        String crop = getIntent().getStringExtra("crop");
+        if (crop == null || crop.isEmpty()) {
+            crop = (response != null && response.getRequest() != null)
+                    ? response.getRequest().getCrop() : "maize";
+        }
+        cropFinal = crop;
 
         Button btnBack = findViewById(R.id.btn_back);
         btnBack.setOnClickListener(v -> finish());
+
+        // Set dynamic title based on crop
+        TextView tvTitle = findViewById(R.id.tv_results_title);
+        if (tvTitle != null) {
+            int titleResId = R.string.results_title_maize; // default
+            if (cropFinal != null) {
+                if (cropFinal.equalsIgnoreCase("soybean")) {
+                    titleResId = R.string.results_title_soybean;
+                } else if (cropFinal.equalsIgnoreCase("cotton")) {
+                    titleResId = R.string.results_title_cotton;
+                }
+            }
+            tvTitle.setText(titleResId);
+        }
 
         // AI Agronomic Advisory & Explanation
         androidx.cardview.widget.CardView cardAiSummary = findViewById(R.id.card_ai_summary);
@@ -68,6 +104,21 @@ public class RecommendationResultsActivity extends AppCompatActivity {
             TextView tvCount = findViewById(R.id.tv_results_count);
             tvCount.setText(getString(R.string.results_count,
                     response.getRecommendations().size()));
+
+            // Save this recommendation to history
+            new RecommendationHistoryManager(this).save(cropFinal, responseJson);
+
+            // Wire Share PDF
+            Button btnShare = findViewById(R.id.btn_share_pdf);
+            btnShare.setOnClickListener(v -> shareAsPdf());
+
+            // Wire Compare
+            Button btnCompare = findViewById(R.id.btn_compare_varieties);
+            btnCompare.setOnClickListener(v -> {
+                Intent intent = new Intent(this, CompareActivity.class);
+                intent.putExtra("response_json", responseJson);
+                startActivity(intent);
+            });
         } else {
             // Show empty state
             LinearLayout emptyView = findViewById(R.id.layout_empty);
@@ -79,5 +130,31 @@ public class RecommendationResultsActivity extends AppCompatActivity {
         TextView tvDisclaimer = findViewById(R.id.tv_disclaimer);
         tvDisclaimer.setText(getString(R.string.disclaimer_evidence) + "\n" +
                 getString(R.string.disclaimer_expert));
+    }
+
+    // ----------------------------------------------------------------
+    // Share as PDF
+    // ----------------------------------------------------------------
+
+    private void shareAsPdf() {
+        File pdf = new RecommendationPdfGenerator().generate(this, cropFinal, response);
+        if (pdf == null) {
+            Toast.makeText(this, R.string.share_pdf_failed, Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        try {
+            Uri uri = FileProvider.getUriForFile(this,
+                    getPackageName() + ".fileprovider", pdf);
+
+            Intent share = new Intent(Intent.ACTION_SEND);
+            share.setType("application/pdf");
+            share.putExtra(Intent.EXTRA_STREAM, uri);
+            share.putExtra(Intent.EXTRA_SUBJECT, "FarmerAware Seed Recommendation");
+            share.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            startActivity(Intent.createChooser(share, "Share Recommendation"));
+        } catch (Exception e) {
+            Toast.makeText(this, R.string.share_pdf_failed, Toast.LENGTH_SHORT).show();
+        }
     }
 }
