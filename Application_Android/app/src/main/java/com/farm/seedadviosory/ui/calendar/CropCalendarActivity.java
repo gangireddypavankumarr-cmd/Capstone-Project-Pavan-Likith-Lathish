@@ -17,6 +17,8 @@ import com.farm.seedadviosory.data.CropCalendarProvider;
 import com.farm.seedadviosory.data.model.CropCalendarStage;
 import com.farm.seedadviosory.utils.LocaleHelper;
 import com.farm.seedadviosory.utils.PreferenceManager;
+import com.google.android.material.chip.Chip;
+import com.google.android.material.chip.ChipGroup;
 
 import java.text.SimpleDateFormat;
 import java.util.Calendar;
@@ -37,6 +39,7 @@ public class CropCalendarActivity extends AppCompatActivity {
     private LinearLayout container;
     private TextView tvCropLabel, tvSowingDate, tvDaysElapsed;
     private Button btnPickDate, btnBack;
+    private ChipGroup chipCropSwitcher;
 
     private String crop;
     private PreferenceManager prefs;
@@ -70,12 +73,40 @@ public class CropCalendarActivity extends AppCompatActivity {
         tvDaysElapsed   = findViewById(R.id.tv_days_elapsed);
         btnPickDate     = findViewById(R.id.btn_change_sowing_date);
         container       = findViewById(R.id.layout_stages);
+        chipCropSwitcher = findViewById(R.id.chip_group_calendar_crop);
 
         btnPickDate.setOnClickListener(v -> showDatePicker());
 
-        tvCropLabel.setText(crop + " Crop Calendar");
+        // Crop switcher — chips for Maize / Soybean / Cotton.
+        // Each crop keeps its own saved sowing date and timeline.
+        chipCropSwitcher.setOnCheckedStateChangeListener((group, checkedIds) -> {
+            for (int id : checkedIds) {
+                Chip chip = group.findViewById(id);
+                if (chip != null) {
+                    String newCrop = chip.getText().toString();
+                    if (!newCrop.equalsIgnoreCase(crop)) {
+                        crop = newCrop;
+                        selectCropChip();
+                        renderStages();
+                    }
+                }
+            }
+        });
 
+        selectCropChip();
         renderStages();
+    }
+
+    /** Highlights the chip that matches the current crop. */
+    private void selectCropChip() {
+        tvCropLabel.setText(crop + " Crop Calendar");
+        if ("soybean".equalsIgnoreCase(crop)) {
+            chipCropSwitcher.check(R.id.chip_calendar_soybean);
+        } else if ("cotton".equalsIgnoreCase(crop)) {
+            chipCropSwitcher.check(R.id.chip_calendar_cotton);
+        } else {
+            chipCropSwitcher.check(R.id.chip_calendar_maize);
+        }
     }
 
     // ----------------------------------------------------------------

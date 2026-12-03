@@ -123,6 +123,8 @@
     <string name="wizard_water_title">Water</string>
     <string name="wizard_climate_title">Climate Risks</string>
     <string name="wizard_requirements_title">Crop Requirements</string>
+    <string name="wizard_review_title">Review</string>
+    <string name="wizard_disease_history_title">Disease History</string>
     <string name="where_is_farm">Where is your farm located?</string>
     <string name="when_grow_maize">When are you planning to grow maize?</string>
     <string name="when_grow_soybean">When are you planning to grow soybean?</string>
@@ -142,6 +144,14 @@
     <string name="season_kharif">🌧 Kharif</string>
     <string name="season_rabi">❄ Rabi</string>
     <string name="season_spring">🌱 Spring</string>
+    <string name="season_soybean_kharif_desc">Monsoon (Jun – Oct). Main soybean season across India (95%+ acreage).</string>
+    <string name="season_soybean_spring_title">Summer / Spring (Feb – Jun)</string>
+    <string name="season_soybean_spring_desc">Irrigated summer crop with high pod setting and yield potential.</string>
+    <string name="season_soybean_rabi_desc">Winter (Oct – Feb). Note: Soybean in India is mostly Kharif/Summer.</string>
+    <string name="season_cotton_kharif_desc">Monsoon (May – Nov). Primary cotton season across North, Central, and South zones.</string>
+    <string name="season_cotton_spring_title">Summer / Winter Cotton (Aug – Feb / Feb – Jun)</string>
+    <string name="season_cotton_spring_desc">Irrigated tract cultivation in Southern zone and parts of Tamil Nadu.</string>
+    <string name="season_cotton_rabi_desc">Late season / Winter sowing (mainly Southern rice fallows).</string>
     <string name="season_kharif_desc">June – October (monsoon season)</string>
     <string name="season_rabi_desc">November – March (winter season)</string>
     <string name="season_spring_desc">March – June (spring season)</string>
@@ -464,6 +474,31 @@
     <string name="ready_to_find_desc">Press \"Find Suitable Seeds\" below. The system will search agricultural knowledge matching your conditions and recommend suitable maize varieties.</string>
     <string name="days">days</string>
     <string name="coming_soon_text">Coming Soon</string>
+
+    <!-- Soil Drainage -->
+    <string name="soil_drainage_label">Soil Drainage (how fast does the field dry after rain/watering?)</string>
+    <string name="drainage_quick">Quick (1–2 days)</string>
+    <string name="drainage_quick_desc">Water drains fast — sandy or well-structured soil</string>
+    <string name="drainage_moderate">Moderate (3–4 days)</string>
+    <string name="drainage_moderate_desc">Dries in a few days — typical loamy or alluvial soil</string>
+    <string name="drainage_slow">Slow (5–7 days)</string>
+    <string name="drainage_slow_desc">Stays wet for many days — heavy clay or waterlogged field</string>
+    <string name="drainage_very_slow">Very Slow (8+ days)</string>
+    <string name="drainage_very_slow_desc">Almost always waterlogged — may need drainage channels</string>
+
+    <!-- Disease History -->
+    <string name="disease_history_question">Which diseases or pest problems have occurred in this field before?</string>
+    <string name="disease_history_hint">Select all that have appeared in the last 3 years. This helps recommend resistant varieties.</string>
+    <string name="disease_history_other">Other disease</string>
+    <string name="disease_history_none">None / Unknown</string>
+    <string name="disease_history_search_hint">Search by symptom or disease name…</string>
+    <string name="disease_history_tap_hint">Tap a disease to add it to your history. Tap again to remove.</string>
+
+    <!-- Farmer Notes -->
+    <string name="farmer_notes_title">Your Field Experience</string>
+    <string name="farmer_notes_hint">Write anything useful: previous crop performance, what worked, what didn\'t, lessons learned, next-season plans, precautions…</string>
+    <string name="farmer_notes_label">Previous experiences and future precautions</string>
+    <string name="farmer_notes_char_count">%1$d / 500 characters</string>
 
     <!-- Recommendation History -->
     <string name="history_title">Recommendation History</string>

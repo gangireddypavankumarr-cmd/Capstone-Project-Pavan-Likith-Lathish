@@ -26,11 +26,14 @@ public class RecommendationViewModel extends ViewModel {
     private String season = "";
     private String soilType = "";
     private String soilPh = "";
+    private String soilDrainage = "";       // Quick / Moderate / Slow drying
     private String nitrogen = "";
     private String phosphorus = "";
     private String potassium = "";
     private String waterAvailability = "";
     private List<String> climateRisks = new ArrayList<>();
+    private List<String> diseaseHistory = new ArrayList<>();   // diseases seen before
+    private String farmerNotes = "";       // experiences / precautions
     private String farmerDescription = "";
     private int maximumMaturityDays = 100;
     private String purpose = "Grain";
@@ -71,6 +74,21 @@ public class RecommendationViewModel extends ViewModel {
 
     public String getSoilPh() { return soilPh; }
     public void setSoilPh(String soilPh) { this.soilPh = soilPh; }
+
+    public String getSoilDrainage() { return soilDrainage; }
+    public void setSoilDrainage(String soilDrainage) { this.soilDrainage = soilDrainage; }
+
+    public List<String> getDiseaseHistory() { return diseaseHistory; }
+    public void setDiseaseHistory(List<String> diseaseHistory) {
+        this.diseaseHistory = diseaseHistory != null ? diseaseHistory : new ArrayList<>();
+    }
+    public void toggleDisease(String disease) {
+        if (diseaseHistory.contains(disease)) diseaseHistory.remove(disease);
+        else diseaseHistory.add(disease);
+    }
+
+    public String getFarmerNotes() { return farmerNotes; }
+    public void setFarmerNotes(String farmerNotes) { this.farmerNotes = farmerNotes; }
 
     public String getNitrogen() { return nitrogen; }
     public void setNitrogen(String n) { this.nitrogen = n; }
@@ -114,15 +132,18 @@ public class RecommendationViewModel extends ViewModel {
         request.setSeason(season);
         request.setSoilType(soilType);
         request.setSoilPh(soilPh);
+        request.setSoilDrainage(soilDrainage);
         request.setNitrogen(nitrogen);
         request.setPhosphorus(phosphorus);
         request.setPotassium(potassium);
         request.setWaterAvailability(waterAvailability);
         request.setMaximumMaturityDays(maximumMaturityDays);
         request.setClimateRisks(climateRisks);
+        request.setDiseaseHistory(diseaseHistory);
         request.setPurpose(purpose);
         request.setPriority(priority);
         request.setFarmerDescription(farmerDescription);
+        request.setFarmerNotes(farmerNotes);
 
         // Make async API call
         repository.getRecommendations(request).enqueue(new retrofit2.Callback<RecommendationResponse>() {

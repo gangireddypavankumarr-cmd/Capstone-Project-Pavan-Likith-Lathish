@@ -46,16 +46,16 @@ public class WizardSeasonFragment extends Fragment {
         boolean isCotton = "cotton".equalsIgnoreCase(vm.getCrop());
         if (isSoybean) {
             if (tvWhenGrow != null) tvWhenGrow.setText(R.string.when_grow_soybean);
-            if (tvKharifDesc != null) tvKharifDesc.setText("Monsoon (Jun – Oct). Main soybean season across India (95%+ acreage).");
-            if (tvSpringTitle != null) tvSpringTitle.setText("Summer / Spring (Feb – Jun)");
-            if (tvSpringDesc != null) tvSpringDesc.setText("Irrigated summer crop with high pod setting and yield potential.");
-            if (tvRabiDesc != null) tvRabiDesc.setText("Winter (Oct – Feb). Note: Soybean in India is mostly Kharif/Summer.");
+            if (tvKharifDesc != null) tvKharifDesc.setText(R.string.season_soybean_kharif_desc);
+            if (tvSpringTitle != null) tvSpringTitle.setText(R.string.season_soybean_spring_title);
+            if (tvSpringDesc != null) tvSpringDesc.setText(R.string.season_soybean_spring_desc);
+            if (tvRabiDesc != null) tvRabiDesc.setText(R.string.season_soybean_rabi_desc);
         } else if (isCotton) {
             if (tvWhenGrow != null) tvWhenGrow.setText(R.string.when_grow_cotton);
-            if (tvKharifDesc != null) tvKharifDesc.setText("Monsoon (May – Nov). Primary cotton season across North, Central, and South zones.");
-            if (tvSpringTitle != null) tvSpringTitle.setText("Summer / Winter Cotton (Aug – Feb / Feb – Jun)");
-            if (tvSpringDesc != null) tvSpringDesc.setText("Irrigated tract cultivation in Southern zone and parts of Tamil Nadu.");
-            if (tvRabiDesc != null) tvRabiDesc.setText("Late season / Winter sowing (mainly Southern rice fallows).");
+            if (tvKharifDesc != null) tvKharifDesc.setText(R.string.season_cotton_kharif_desc);
+            if (tvSpringTitle != null) tvSpringTitle.setText(R.string.season_cotton_spring_title);
+            if (tvSpringDesc != null) tvSpringDesc.setText(R.string.season_cotton_spring_desc);
+            if (tvRabiDesc != null) tvRabiDesc.setText(R.string.season_cotton_rabi_desc);
         }
 
         cardKharif.setOnClickListener(v -> selectSeason(cardKharif, "Kharif", vm));

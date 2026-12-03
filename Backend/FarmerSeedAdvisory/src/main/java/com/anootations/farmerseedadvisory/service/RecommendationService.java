@@ -186,6 +186,27 @@ public class RecommendationService {
             question.append("Irrigation: ").append(request.getIrrigation()).append("\n");
         if (request.getSoilType() != null)
             question.append("Soil: ").append(request.getSoilType()).append("\n");
+        if (request.hasSoilFertilityData()) {
+            question.append("Soil fertility: ").append(request.soilFertilitySummary()).append("\n");
+            if (request.isLowFertilitySoil())
+                question.append("Soil fertility status: LOW (favour shorter-duration, "
+                        + "stress-robust varieties; long-duration high-yield types need "
+                        + "higher nutrient inputs)\n");
+            if (request.isExtremeSoilPh())
+                question.append("Soil pH is outside 6.0-8.5 (acidic or strongly alkaline) "
+                        + "— nutrient availability is reduced; note liming/gypsum correction\n");
+        }
+        if (request.getSoilDrainage() != null && !request.getSoilDrainage().isBlank()) {
+            question.append("Soil drainage: ").append(request.getSoilDrainage()).append("\n");
+            String d = request.getSoilDrainage().toLowerCase();
+            if (d.contains("slow") || d.contains("very slow")) {
+                question.append("Drainage implication: field stays wet for 5+ days after rain — "
+                        + "favour varieties with waterlogging tolerance; avoid susceptible types.\n");
+            } else if (d.contains("quick")) {
+                question.append("Drainage implication: field dries rapidly — rainfed varieties "
+                        + "or drought-tolerant types are safer during dry spells.\n");
+            }
+        }
         if (request.getMaximumMaturityDays() > 0)
             question.append("Maximum maturity: ")
                     .append(request.getMaximumMaturityDays()).append(" days\n");
@@ -198,6 +219,16 @@ public class RecommendationService {
                 !request.getFarmerDescription().isBlank())
             question.append("Farmer notes: ")
                     .append(request.getFarmerDescription()).append("\n");
+        if (request.getDiseaseHistory() != null && !request.getDiseaseHistory().isEmpty())
+            question.append("Disease history (observed in this field before): ")
+                    .append(String.join(", ", request.getDiseaseHistory())).append("\n")
+                    .append("  → Strongly prefer varieties with documented resistance or "
+                            + "tolerance to these diseases when available.\n");
+        if (request.getFarmerNotes() != null && !request.getFarmerNotes().isBlank())
+            question.append("Farmer field notes (past experiences / precautions): ")
+                    .append(request.getFarmerNotes()).append("\n")
+                    .append("  → Use these notes to understand the field context and history; "
+                            + "reference specific concerns the farmer mentioned in your reasoning.\n");
 
         question.append("\n=== TASK ===\n");
         question.append("1. Examine every candidate in the retrieved context individually.\n");
@@ -206,6 +237,9 @@ public class RecommendationService {
         question.append("3. Use only the exact variety IDs and names in the context.\n");
         question.append("4. Rank selected candidates from best to least suitable.\n");
         question.append("5. Explain how documented characteristics match the farmer's requirements.\n");
+        question.append("5a. If soil fertility (N/P/K) or pH data is provided, weigh it in the "
+                + "ranking: low fertility favours short-duration, stress-tolerant varieties; "
+                + "extreme pH reduces nutrient uptake for nutrient-demanding types.\n");
         question.append("6. Mention advantages only when supported by the context.\n");
         question.append("7. Identify limitations or missing information honestly.\n");
         question.append("8. Never invent yield, maturity, drought tolerance, disease resistance, "
@@ -440,13 +474,84 @@ public class RecommendationService {
             }
         }
 
+        // Soil drainage bonus/penalty
+        if (request.getSoilDrainage() != null) {
+            String drainStr = request.getSoilDrainage().toLowerCase();
+            boolean slowDrain = drainStr.contains("slow") || drainStr.contains("very slow");
+            if (slowDrain && v.getWaterloggingTolerance() != null
+                    && v.getWaterloggingTolerance().toLowerCase().contains("good")) {
+                score += 1.5;  // well-drained varieties heavily penalised; tolerant ones rewarded
+            } else if (slowDrain && v.getWaterloggingTolerance() == null) {
+                score -= 0.5;  // unknown tolerance — slight caution
+            }
+        }
+
+        // Disease history bonus — prefer resistant varieties for diseases seen before
+        if (request.getDiseaseHistory() != null && !request.getDiseaseHistory().isEmpty()) {
+            for (String disease : request.getDiseaseHistory()) {
+                String dl = disease.toLowerCase();
+                if (dl.contains("fall armyworm") && v.getFallArmyworm() != null
+                        && v.getFallArmyworm().toLowerCase().contains("resist")) score += 1.0;
+                if ((dl.contains("turcicum") || dl.contains("leaf blight"))
+                        && v.getTurcicumLeafBlight() != null
+                        && v.getTurcicumLeafBlight().toLowerCase().contains("resist")) score += 1.0;
+                if (dl.contains("downy mildew") && v.getDownyMildew() != null
+                        && v.getDownyMildew().toLowerCase().contains("resist")) score += 1.0;
+                if (dl.contains("stem borer") && v.getStemBorer() != null
+                        && v.getStemBorer().toLowerCase().contains("resist")) score += 0.5;
+                if (dl.contains("charcoal rot") && v.getCharcoalRot() != null
+                        && v.getCharcoalRot().toLowerCase().contains("resist")) score += 0.5;
+            }
+        }
+
         // Yield data available (0.5 points)
         if (v.getYieldValue() != null) score += 0.5;
 
         // Source documented (0.5 points)
         if (v.getSourceOrganization() != null) score += 0.5;
 
+        // Soil fertility awareness (0 to ±1.5 points)
+        score += soilFertilityScore(
+                v.getMaturityDaysMax() != null ? v.getMaturityDaysMax() : null,
+                v.getDroughtTolerance(),
+                request
+        );
+
         return score;
+    }
+
+    /**
+     * Deterministic soil-fertility adjustment, used when the LLM is offline.
+     *
+     * Agronomic logic (documented in ICAR soil health guidance):
+     *  - Low N or P  → short-duration varieties are safer (+1.0 if
+     *    maturityMax ≤ 100), long-duration types are penalised (-0.75
+     *    if maturityMax ≥ 130) because they need sustained nutrition.
+     *  - Extreme pH (below 6.0 or above 8.5) → nutrient-demanding
+     *    long-duration types penalised further (-0.5), and a small
+     *    bonus (+0.5) is given to drought-tolerant types, which cope
+     *    better with constrained nutrient/water uptake.
+     *  - Fertile soils (N ≥ 280 and P ≥ 28): long-duration high-yield
+     *    types are safe — small bonus (+0.5) when maturityMax ≥ 120.
+     */
+    private double soilFertilityScore(Integer maturityMax, String droughtTolerance,
+                                       MaizeRecommendationRequest request) {
+        if (!request.hasSoilFertilityData() || maturityMax == null) return 0;
+        double adj = 0;
+
+        if (request.isLowFertilitySoil()) {
+            if (maturityMax <= 100) adj += 1.0;
+            if (maturityMax >= 130) adj -= 0.75;
+        } else if (!request.isExtremeSoilPh() && maturityMax >= 120) {
+            adj += 0.5; // fertile soil: full-duration types can express yield
+        }
+
+        if (request.isExtremeSoilPh()) {
+            if (maturityMax >= 130) adj -= 0.5;
+            if ("good".equalsIgnoreCase(droughtTolerance)) adj += 0.5;
+        }
+
+        return adj;
     }
 
     private RecommendationItem buildItemFromVariety(

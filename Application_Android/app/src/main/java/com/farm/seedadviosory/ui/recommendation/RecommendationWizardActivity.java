@@ -17,6 +17,7 @@ import com.farm.seedadviosory.R;
 import com.farm.seedadviosory.ui.recommendation.wizard.*;
 import com.farm.seedadviosory.utils.LocaleHelper;
 import com.farm.seedadviosory.utils.PreferenceManager;
+import com.farm.seedadviosory.utils.WizardDraftManager;
 
 /**
  * Multi-step recommendation wizard using ViewPager2.
@@ -24,7 +25,7 @@ import com.farm.seedadviosory.utils.PreferenceManager;
  */
 public class RecommendationWizardActivity extends AppCompatActivity {
 
-    private static final int TOTAL_STEPS = 6;
+    private static final int TOTAL_STEPS = 8;
 
     private ViewPager2 viewPager;
     private ProgressBar progressBar;
@@ -52,7 +53,9 @@ public class RecommendationWizardActivity extends AppCompatActivity {
         stepTitles[2] = getString(R.string.wizard_soil_title);
         stepTitles[3] = getString(R.string.wizard_water_title);
         stepTitles[4] = getString(R.string.wizard_climate_title);
-        stepTitles[5] = getString(R.string.wizard_requirements_title);
+        stepTitles[5] = getString(R.string.wizard_disease_history_title);
+        stepTitles[6] = getString(R.string.wizard_requirements_title);
+        stepTitles[7] = getString(R.string.wizard_review_title);
 
         // Set default location from profile
         PreferenceManager prefs = new PreferenceManager(this);
@@ -62,6 +65,33 @@ public class RecommendationWizardActivity extends AppCompatActivity {
         String crop = getIntent().getStringExtra("crop");
         if (crop != null && !crop.isBlank()) {
             viewModel.setCrop(crop);
+        }
+
+        // Restore a saved draft (answers survive app close / back navigation)
+        WizardDraftManager draftManager = new WizardDraftManager(this);
+        WizardDraftManager.Draft draft = draftManager.load();
+        if (draft != null) {
+            if (crop == null || crop.isBlank()) {
+                viewModel.setCrop(draft.crop);           // draft's crop when none specified
+            }
+            if (draft.state != null)            viewModel.setState(draft.state);
+            if (draft.district != null)         viewModel.setDistrict(draft.district);
+            if (draft.village != null)          viewModel.setVillage(draft.village);
+            if (draft.season != null)           viewModel.setSeason(draft.season);
+            if (draft.soilType != null)         viewModel.setSoilType(draft.soilType);
+            if (draft.soilPh != null)          viewModel.setSoilPh(draft.soilPh);
+            if (draft.soilDrainage != null)    viewModel.setSoilDrainage(draft.soilDrainage);
+            if (draft.nitrogen != null)        viewModel.setNitrogen(draft.nitrogen);
+            if (draft.phosphorus != null)      viewModel.setPhosphorus(draft.phosphorus);
+            if (draft.potassium != null)       viewModel.setPotassium(draft.potassium);
+            if (draft.waterAvailability != null) viewModel.setWaterAvailability(draft.waterAvailability);
+            if (draft.climateRisks != null)   viewModel.setClimateRisks(draft.climateRisks);
+            if (draft.diseaseHistory != null) viewModel.setDiseaseHistory(draft.diseaseHistory);
+            if (draft.farmerDescription != null) viewModel.setFarmerDescription(draft.farmerDescription);
+            if (draft.farmerNotes != null)     viewModel.setFarmerNotes(draft.farmerNotes);
+            if (draft.maximumMaturityDays > 0) viewModel.setMaximumMaturityDays(draft.maximumMaturityDays);
+            if (draft.purpose != null)         viewModel.setPurpose(draft.purpose);
+            if (draft.priority != null)        viewModel.setPriority(draft.priority);
         }
 
         viewPager = findViewById(R.id.view_pager);
@@ -85,6 +115,7 @@ public class RecommendationWizardActivity extends AppCompatActivity {
         viewPager.registerOnPageChangeCallback(new ViewPager2.OnPageChangeCallback() {
             @Override
             public void onPageSelected(int position) {
+                saveDraft();
                 updateStepUI(position);
             }
         });
@@ -126,6 +157,9 @@ public class RecommendationWizardActivity extends AppCompatActivity {
     }
 
     private void submitRecommendation() {
+        // Draft is no longer needed once the farmer submits
+        new WizardDraftManager(this).clear();
+
         PreferenceManager prefs = new PreferenceManager(this);
         Intent intent = new Intent(this, RecommendationLoadingActivity.class);
 
@@ -136,6 +170,14 @@ public class RecommendationWizardActivity extends AppCompatActivity {
         intent.putExtra("village", viewModel.getVillage());
         intent.putExtra("season", viewModel.getSeason());
         intent.putExtra("soilType", viewModel.getSoilType());
+        intent.putExtra("soilPh", viewModel.getSoilPh());
+        intent.putExtra("soilDrainage", viewModel.getSoilDrainage());
+        intent.putExtra("nitrogen", viewModel.getNitrogen());
+        intent.putExtra("phosphorus", viewModel.getPhosphorus());
+        intent.putExtra("potassium", viewModel.getPotassium());
+        intent.putStringArrayListExtra("diseaseHistory",
+                new java.util.ArrayList<>(viewModel.getDiseaseHistory()));
+        intent.putExtra("farmerNotes", viewModel.getFarmerNotes());
         intent.putExtra("waterAvailability", viewModel.getWaterAvailability());
         intent.putExtra("maximumMaturityDays", viewModel.getMaximumMaturityDays());
         intent.putExtra("purpose", viewModel.getPurpose());
@@ -150,6 +192,42 @@ public class RecommendationWizardActivity extends AppCompatActivity {
 
     public RecommendationViewModel getWizardViewModel() {
         return viewModel;
+    }
+
+    // ----------------------------------------------------------------
+    // Draft persistence
+    // ----------------------------------------------------------------
+
+    /** Snapshot the wizard state into the draft store. */
+    private void saveDraft() {
+        new WizardDraftManager(this).save(WizardDraftManager.fromState(
+                viewModel.getCrop(),
+                viewModel.getState(),
+                viewModel.getDistrict(),
+                viewModel.getVillage(),
+                viewModel.getSeason(),
+                viewModel.getSoilType(),
+                viewModel.getSoilPh(),
+                viewModel.getSoilDrainage(),
+                viewModel.getNitrogen(),
+                viewModel.getPhosphorus(),
+                viewModel.getPotassium(),
+                viewModel.getWaterAvailability(),
+                viewModel.getClimateRisks(),
+                viewModel.getDiseaseHistory(),
+                viewModel.getFarmerDescription(),
+                viewModel.getFarmerNotes(),
+                viewModel.getMaximumMaturityDays(),
+                viewModel.getPurpose(),
+                viewModel.getPriority()
+        ));
+    }
+
+    @Override
+    protected void onPause() {
+        super.onPause();
+        // Catch the back-press / app-close case
+        saveDraft();
     }
 
     /**
@@ -169,7 +247,9 @@ public class RecommendationWizardActivity extends AppCompatActivity {
                 case 2: return new WizardSoilFragment();
                 case 3: return new WizardWaterFragment();
                 case 4: return new WizardClimateFragment();
-                case 5: return new WizardRequirementsFragment();
+                case 5: return new WizardDiseaseHistoryFragment();
+                case 6: return new WizardRequirementsFragment();
+                case 7: return new WizardReviewFragment();
                 default: return new WizardLocationFragment();
             }
         }

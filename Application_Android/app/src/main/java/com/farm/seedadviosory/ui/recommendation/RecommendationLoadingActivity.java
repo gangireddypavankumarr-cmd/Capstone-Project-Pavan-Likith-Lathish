@@ -231,6 +231,21 @@ public class RecommendationLoadingActivity extends AppCompatActivity {
         request.setSeason(i.getStringExtra("season"));
         request.setSoilType(i.getStringExtra("soilType"));
 
+        // Soil chemistry — now sent to the backend and used in
+        // LLM ranking + deterministic scoring
+        request.setSoilPh(i.getStringExtra("soilPh"));
+        request.setSoilDrainage(i.getStringExtra("soilDrainage"));
+        request.setNitrogen(i.getStringExtra("nitrogen"));
+        request.setPhosphorus(i.getStringExtra("phosphorus"));
+        request.setPotassium(i.getStringExtra("potassium"));
+
+        ArrayList<String> diseaseHistory = i.getStringArrayListExtra("diseaseHistory");
+        if (diseaseHistory != null) {
+            request.setDiseaseHistory(diseaseHistory);
+        }
+
+        request.setFarmerNotes(i.getStringExtra("farmerNotes"));
+
         // Map "waterAvailability" wizard field → backend field
         String waterAvailability = i.getStringExtra("waterAvailability");
         request.setWaterAvailability(waterAvailability);

@@ -117,10 +117,10 @@ public class HomeFragment extends Fragment {
     }
 
     private void setupButtons(View view) {
+
         Button btnStartRecommendation = view.findViewById(R.id.btn_start_recommendation);
         if (btnStartRecommendation != null) {
-            btnStartRecommendation.setOnClickListener(v ->
-                    startActivity(new Intent(requireContext(), RecommendationWizardActivity.class)));
+            btnStartRecommendation.setOnClickListener(v -> showCropChooser());
         }
 
         LinearLayout cardMaize = view.findViewById(R.id.card_maize);
@@ -183,6 +183,39 @@ public class HomeFragment extends Fragment {
                 startActivity(intent);
             });
         }
+    }
+
+    // ----------------------------------------------------------------
+    // Crop chooser for the main recommendation button
+    // ----------------------------------------------------------------
+
+    /**
+     * Asks which crop to recommend before opening the wizard,
+     * with the farmer's primary crop highlighted first.
+     */
+    private void showCropChooser() {
+        final String[] crops = {"Maize", "Soybean", "Cotton"};
+        final String[] labels = {"🌽  Maize", "🫘  Soybean", "🌿  Cotton"};
+
+        // Pre-highlight the primary crop label
+        String primary = prefs.getPrimaryCrop();
+        int checked = 0;
+        for (int i = 0; i < crops.length; i++) {
+            if (crops[i].equalsIgnoreCase(primary)) { checked = i; break; }
+        }
+
+        new androidx.appcompat.app.AlertDialog.Builder(requireContext())
+                .setTitle("Which crop are you planning?")
+                .setSingleChoiceItems(labels, checked, null)
+                .setPositiveButton("Continue", (dialog, which) -> {
+                    int selected = ((androidx.appcompat.app.AlertDialog) dialog)
+                            .getListView().getCheckedItemPosition();
+                    Intent intent = new Intent(requireContext(), RecommendationWizardActivity.class);
+                    intent.putExtra("crop", crops[selected]);
+                    startActivity(intent);
+                })
+                .setNegativeButton("Cancel", null)
+                .show();
     }
 
     // ----------------------------------------------------------------

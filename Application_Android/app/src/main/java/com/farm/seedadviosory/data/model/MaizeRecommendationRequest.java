@@ -22,9 +22,18 @@ public class MaizeRecommendationRequest {
     @SerializedName("soilPh")
     private String soilPh;
 
+    @SerializedName("soilDrainage")
+    private String soilDrainage;      // how fast the field dries after watering
+
     private String nitrogen;
     private String phosphorus;
     private String potassium;
+
+    @SerializedName("diseaseHistory")
+    private java.util.List<String> diseaseHistory;  // diseases seen on this field
+
+    @SerializedName("farmerNotes")
+    private String farmerNotes;      // free-form: experiences, precautions
 
     @SerializedName("waterAvailability")
     private String waterAvailability;
@@ -68,6 +77,15 @@ public class MaizeRecommendationRequest {
 
     public String getSoilPh() { return soilPh; }
     public void setSoilPh(String soilPh) { this.soilPh = soilPh; }
+
+    public String getSoilDrainage() { return soilDrainage; }
+    public void setSoilDrainage(String soilDrainage) { this.soilDrainage = soilDrainage; }
+
+    public java.util.List<String> getDiseaseHistory() { return diseaseHistory; }
+    public void setDiseaseHistory(java.util.List<String> diseaseHistory) { this.diseaseHistory = diseaseHistory; }
+
+    public String getFarmerNotes() { return farmerNotes; }
+    public void setFarmerNotes(String farmerNotes) { this.farmerNotes = farmerNotes; }
 
     public String getNitrogen() { return nitrogen; }
     public void setNitrogen(String nitrogen) { this.nitrogen = nitrogen; }

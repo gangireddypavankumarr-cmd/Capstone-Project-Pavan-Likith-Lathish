@@ -49,7 +49,9 @@ public class RecommendationAdapter extends RecyclerView.Adapter<RecommendationAd
 
         // Suitability badge
         boolean isHigh = "HIGH".equals(item.getSuitability());
-        holder.tvSuitability.setText(isHigh ? "✓ HIGH" : "~ MODERATE");
+        holder.tvSuitability.setText(isHigh
+                ? "✓ " + context.getString(R.string.suitability_high)
+                : context.getString(R.string.suitability_moderate));
         holder.tvSuitability.setBackgroundResource(isHigh ?
                 R.drawable.bg_suitability_high : R.drawable.bg_suitability_moderate);
         holder.tvSuitability.setTextColor(context.getColor(isHigh ?
@@ -63,16 +65,44 @@ public class RecommendationAdapter extends RecyclerView.Adapter<RecommendationAd
             holder.layoutReason.setVisibility(View.GONE);
         }
 
-        // Match reasons
+        // Match reasons — top 3 on the card, the rest stay in Details
         holder.layoutReasons.removeAllViews();
-        if (item.getMatchReasons() != null) {
+        if (item.getMatchReasons() != null && !item.getMatchReasons().isEmpty()) {
+            int shown = 0;
             for (String reason : item.getMatchReasons()) {
+                if (shown >= 3) break;
                 TextView tv = new TextView(context);
                 tv.setText(reason);
                 tv.setTextSize(13);
                 tv.setTextColor(context.getColor(R.color.text_secondary));
                 tv.setPadding(0, 4, 0, 4);
                 holder.layoutReasons.addView(tv);
+                shown++;
+            }
+            int remaining = item.getMatchReasons().size() - shown;
+            if (remaining > 0) {
+                TextView more = new TextView(context);
+                more.setText("+ " + remaining + " more reasons in details");
+                more.setTextSize(12);
+                more.setTextColor(context.getColor(R.color.accent));
+                more.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
+                more.setPadding(0, 4, 0, 4);
+                holder.layoutReasons.addView(more);
+            }
+        }
+
+        // Advantages summary — first 2 directly on the card
+        if (item.getAdvantages() != null && !item.getAdvantages().isEmpty()) {
+            int shown = 0;
+            for (String adv : item.getAdvantages()) {
+                if (shown >= 2) break;
+                TextView tv = new TextView(context);
+                tv.setText("✓ " + adv);
+                tv.setTextSize(13);
+                tv.setTextColor(context.getColor(R.color.success_dark));
+                tv.setPadding(0, 2, 0, 2);
+                holder.layoutReasons.addView(tv);
+                shown++;
             }
         }
 
