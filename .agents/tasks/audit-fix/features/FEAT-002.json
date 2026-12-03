@@ -1,0 +1,27 @@
+{
+  "id": "FEAT-002",
+  "type": "fix",
+  "description": "Fix critical resource leak in Spring Boot backend Firebase configuration that leaves FileInputStream unclosed",
+  "status": "pending",
+  "steps": [
+    "Fix resource leak in c:\\Users\\gangi\\OneDrive\\Desktop\\Capstone Project\\Backend\\FarmerSeedAdvisory\\src\\main\\java\\com\\anootations\\farmerseedadvisory\\config\\FirebaseConfig.java at line 45. FileInputStream is opened but never explicitly closed.",
+    "Wrap FileInputStream in try-with-resources statement to ensure automatic closure: 'try (FileInputStream serviceAccount = new FileInputStream(serviceAccountPath)) { ... }'",
+    "Verify firebase-service-account.json file exists at Backend/FarmerSeedAdvisory/firebase-service-account.json (confirmed present).",
+    "Check application.properties for correct firebase.service-account.path configuration (currently set to 'firebase-service-account.json' relative path).",
+    "Test backend compilation: cd to c:\\Users\\gangi\\OneDrive\\Desktop\\Capstone Project\\Backend\\FarmerSeedAdvisory, run mvn clean compile to verify Java compilation succeeds.",
+    "Verify Firebase initialization logs appear on application startup without file descriptor leaks."
+  ],
+  "acceptance_criteria": [
+    "FileInputStream is properly closed using try-with-resources in FirebaseConfig.java",
+    "Backend compiles successfully with mvn clean compile",
+    "No resource leak warnings in build or runtime logs",
+    "Firebase Admin SDK initializes successfully on startup"
+  ],
+  "verification": [
+    "cd c:\\Users\\gangi\\OneDrive\\Desktop\\Capstone Project\\Backend\\FarmerSeedAdvisory && mvn clean compile",
+    "Verify exit code 0 and 'BUILD SUCCESS' message",
+    "Review src/main/java/com/anootations/farmerseedadvisory/config/FirebaseConfig.java for try-with-resources pattern"
+  ],
+  "blocked_reason": null,
+  "findings": "HIGH: Resource leak can cause file descriptor exhaustion over time, particularly problematic in long-running server applications. This is a production-critical issue."
+}

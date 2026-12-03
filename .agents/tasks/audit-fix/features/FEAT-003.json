@@ -1,0 +1,34 @@
+{
+  "id": "FEAT-003",
+  "type": "fix",
+  "description": "Fix configuration issues, improve error handling, and address code quality problems across both Android and backend codebases",
+  "status": "pending",
+  "steps": [
+    "Review and fix API endpoint configuration in AppConfig.java. Current BASE_URL is 'http://10.230.69.130:8080/' which appears to be a LAN IP. Add configuration comment explaining how to set for production vs development.",
+    "Add validation in RetrofitClient.java to verify BASE_URL is not null/empty before building Retrofit instance to prevent runtime NPE.",
+    "Review exception handling patterns: several catch(Exception e) blocks catch overly broad exceptions. Specifically check WeatherService.java lines 194 and 276, RecommendationService.java lines 287 and 785.",
+    "Add null checks and defensive programming in EvidenceActivity.java and VarietyDetailActivity.java where exceptions are silently swallowed (lines 61-62 in both files).",
+    "Verify .env file contains all required keys without placeholder values. Check for 'YOUR_API_KEY' placeholders that would cause runtime failures.",
+    "Add logging for deprecated API usage warnings. Files using @Deprecated: RetrofitClient.getFarmerApiService(), FarmerApiService interface, RecommendationResponse.setDemoRecommendations().",
+    "Review LocaleHelper.java static Context methods for potential memory leak. While the pattern is acceptable for utility classes, ensure no long-lived references to Activity contexts are retained.",
+    "Add input validation for farmer registration fields beyond just @NotBlank annotations. Check FarmerRequest.java for business logic validation (e.g., mobile number format, state/district validity).",
+    "Review WeatherService cache implementation: ensure ConcurrentHashMap usage is thread-safe and TTL logic is correct. Verify cache.get() and cache.put() operations don't have race conditions.",
+    "Check all API endpoint paths for consistency between Android ApiService.java and backend controllers. Verify path parameters match (e.g., '/api/farmer/register' vs 'api/farmer/register')."
+  ],
+  "acceptance_criteria": [
+    "No hardcoded API keys or placeholder values ('YOUR_API_KEY') in source code - all loaded from .env or configuration files",
+    "All exception handling uses appropriate exception types (not generic Exception where specific types available)",
+    "Null safety checks added where exceptions were previously silently swallowed",
+    "Configuration validation prevents startup with invalid/missing required settings",
+    "Thread-safe cache operations verified with no race conditions",
+    "API endpoint paths validated for consistency between client and server"
+  ],
+  "verification": [
+    "Grep for 'YOUR_API_KEY' or 'YOUR_.*_KEY' patterns across all Java files - should find none",
+    "Review WeatherService.java and verify cache operations use proper synchronization",
+    "cd c:\\Users\\gangi\\OneDrive\\Desktop\\Capstone Project\\Application_Android && .\\gradlew build",
+    "cd c:\\Users\\gangi\\OneDrive\\Desktop\\Capstone Project\\Backend\\FarmerSeedAdvisory && mvn clean test"
+  ],
+  "blocked_reason": null,
+  "findings": "MEDIUM: Multiple code quality issues that don't prevent compilation but could cause runtime failures, security vulnerabilities, or maintainability problems. These should be addressed before production deployment."
+}

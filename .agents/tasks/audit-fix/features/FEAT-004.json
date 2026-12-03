@@ -1,0 +1,36 @@
+{
+  "id": "FEAT-004",
+  "type": "test",
+  "description": "Add missing test coverage, verify integration between components, and ensure end-to-end system functionality",
+  "status": "pending",
+  "steps": [
+    "Review existing test files: ExampleUnitTest.java and ExampleInstrumentedTest.java contain only boilerplate. Add actual unit tests for critical components.",
+    "Add unit tests for RetrofitClient token interceptor logic to verify Firebase token is correctly attached to requests.",
+    "Add unit tests for MetadataFilterService to verify filtering logic correctly handles state, season, irrigation, and maturity constraints.",
+    "Add unit tests for RecommendationService fallback logic to verify deterministic scoring works when LLM unavailable.",
+    "Test CSV data integrity: verify all 3 CSV files (maize_varieties.csv: 472 lines, soybean_varieties.csv: 185 lines, cotton_varieties.csv: 266 lines) load correctly without parse errors.",
+    "Add integration test for Firebase authentication flow: register -> login -> token verification.",
+    "Test weather API integration with both successful response and fallback scenarios.",
+    "Verify multi-language support: test all 4 languages (English, Telugu, Tamil, Hindi) have complete string resources for all screens.",
+    "Test recommendation wizard flow end-to-end: submit request -> verify candidates filtered -> verify LLM or fallback response returned.",
+    "Add Python tests for RAG pipeline: test document embedding, metadata filtering, Gemini API fallback chain.",
+    "Integration test: start backend server, verify Android app can connect and retrieve recommendations.",
+    "Load testing: verify backend can handle concurrent recommendation requests without thread safety issues or cache corruption."
+  ],
+  "acceptance_criteria": [
+    "Unit test coverage added for critical service layer methods (target >70% coverage for services)",
+    "All CSV data files load without errors and contain expected number of records",
+    "Multi-language resources complete for all defined string keys across all 4 languages",
+    "Integration tests pass for auth flow, weather API, and recommendation pipeline",
+    "Python RAG tests pass with pytest",
+    "No thread safety issues or race conditions detected in concurrent testing"
+  ],
+  "verification": [
+    "cd c:\\Users\\gangi\\OneDrive\\Desktop\\Capstone Project\\Application_Android && .\\gradlew test",
+    "cd c:\\Users\\gangi\\OneDrive\\Desktop\\Capstone Project\\Backend\\FarmerSeedAdvisory && mvn test",
+    "cd c:\\Users\\gangi\\OneDrive\\Desktop\\Capstone Project\\maize-seed-rag && pytest -v",
+    "Verify test results show >0 tests passing, no test failures"
+  ],
+  "blocked_reason": null,
+  "findings": "LOW: Limited test coverage increases risk of regressions. The system may work but changes could break functionality without detection. Testing infrastructure exists but needs test cases written."
+}

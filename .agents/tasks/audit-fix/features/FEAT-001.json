@@ -1,0 +1,25 @@
+{
+  "id": "FEAT-001",
+  "type": "fix",
+  "description": "Fix critical Android build configuration errors and dependency issues that prevent compilation",
+  "status": "pending",
+  "steps": [
+    "Fix build.gradle.kts compileSdk syntax error at line 8-10. Current: 'compileSdk { version = release(37) }'. Correct: 'compileSdk = 37'. The release() function does not exist in Gradle Kotlin DSL.",
+    "Verify libs.versions.toml contains all required dependency version references. Currently missing 'google-services' plugin version - it's hardcoded in build.gradle.kts.",
+    "Check gradle-wrapper.properties for Gradle version compatibility with AGP 9.4.1. Minimum required: Gradle 8.9.",
+    "Verify google-services.json exists at Application_Android/app/google-services.json (confirmed present).",
+    "Test Android build: cd to c:\\Users\\gangi\\OneDrive\\Desktop\\Capstone Project\\Application_Android, run .\\gradlew assembleDebug to verify APK builds successfully.",
+    "Fix any missing drawable resources or layout reference errors discovered during build."
+  ],
+  "acceptance_criteria": [
+    "Android project builds successfully with ./gradlew assembleDebug without compilation errors",
+    "No unresolved dependency or configuration errors in build output",
+    "APK file is generated in app/build/outputs/apk/debug/"
+  ],
+  "verification": [
+    "cd c:\\Users\\gangi\\OneDrive\\Desktop\\Capstone Project\\Application_Android && .\\gradlew clean assembleDebug",
+    "Verify exit code 0 and presence of app/build/outputs/apk/debug/app-debug.apk"
+  ],
+  "blocked_reason": null,
+  "findings": "CRITICAL: compileSdk syntax error will prevent any Android build. This blocks all Android testing and deployment."
+}

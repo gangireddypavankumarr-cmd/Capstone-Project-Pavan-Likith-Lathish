@@ -1,0 +1,25 @@
+{
+  "project_type": "Multi-tier agricultural advisory system: Native Android app (Java), Spring Boot REST backend (Java 21), Python RAG engine",
+  "language": "Java (Android & Backend), Python (RAG), Kotlin DSL (Gradle)",
+  "build_system": "Android: Gradle 9.4.1 with Kotlin DSL, Backend: Maven with Spring Boot 3.3.5, Python: pip with requirements.txt",
+  "test_framework": "Android: JUnit 4.13.2 + AndroidX Test, Backend: Spring Boot Test + JUnit, Python: pytest",
+  "build_command": "Android: gradlew assembleDebug (from Application_Android/), Backend: mvn clean install (from Backend/FarmerSeedAdvisory/), Python: pip install -r requirements.txt",
+  "test_command": "Android: gradlew test, Backend: mvn test, Python: pytest",
+  "verification_instructions": "1. Fix Android build.gradle.kts compileSdk syntax. 2. Close FileInputStream resource leak in FirebaseConfig. 3. Test backend can compile with mvn clean compile. 4. Verify Android app builds with gradlew assembleDebug. 5. Check Firebase configuration paths. 6. Validate API endpoint connectivity.",
+  "snapshot_or_generated_files": "Android: build/ directories with generated manifests and APKs. Backend: target/ directory with compiled classes. Python: __pycache__, .pytest_cache, embeddings.npy. None are version-controlled.",
+  "environment_constraints": "Windows environment. Maven and Gradle wrappers should be used. MySQL must be running on localhost:3306. Firebase service account JSON required. Python 3.12.10 available. No build tools globally installed (mvn, gradlew commands not in PATH).",
+  "contribution_requirements": "No AGENTS.md or CONTRIBUTING.md found. Inferred requirements: maintain existing code structure, preserve multi-language support, ensure backward compatibility with existing API contracts, maintain security best practices.",
+  "key_patterns": "Android: MVVM architecture with Repository pattern, Retrofit for networking, Firebase Auth, multi-language resources (values-te, values-ta, values-hi). Backend: Spring Security with Firebase token verification, JPA repositories, service layer with LLM fallback strategy, CSV data import on startup. Python: RAG with sentence-transformers, Gemini API with model fallback chain.",
+  "relevant_files": [
+    "c:\\Users\\gangi\\OneDrive\\Desktop\\Capstone Project\\Application_Android\\app\\build.gradle.kts",
+    "c:\\Users\\gangi\\OneDrive\\Desktop\\Capstone Project\\Application_Android\\gradle\\libs.versions.toml",
+    "c:\\Users\\gangi\\OneDrive\\Desktop\\Capstone Project\\Backend\\FarmerSeedAdvisory\\pom.xml",
+    "c:\\Users\\gangi\\OneDrive\\Desktop\\Capstone Project\\Backend\\FarmerSeedAdvisory\\src\\main\\java\\com\\anootations\\farmerseedadvisory\\config\\FirebaseConfig.java",
+    "c:\\Users\\gangi\\OneDrive\\Desktop\\Capstone Project\\Backend\\FarmerSeedAdvisory\\src\\main\\resources\\application.properties",
+    "c:\\Users\\gangi\\OneDrive\\Desktop\\Capstone Project\\.env",
+    "c:\\Users\\gangi\\OneDrive\\Desktop\\Capstone Project\\Application_Android\\app\\src\\main\\java\\com\\farm\\seedadviosory\\config\\AppConfig.java",
+    "c:\\Users\\gangi\\OneDrive\\Desktop\\Capstone Project\\Application_Android\\app\\src\\main\\java\\com\\farm\\seedadviosory\\data\\remote\\RetrofitClient.java",
+    "c:\\Users\\gangi\\OneDrive\\Desktop\\Capstone Project\\maize-seed-rag\\requirements.txt"
+  ],
+  "directory_structure": "Root contains: Application_Android/ (native Android app), Backend/FarmerSeedAdvisory/ (Spring Boot), maize-seed-rag/, soybean-seed-rag/, cotton-seed-rag/ (Python RAG engines), Maize/ (PDF documentation), .env (shared configuration), .git/ (version control)"
+}
