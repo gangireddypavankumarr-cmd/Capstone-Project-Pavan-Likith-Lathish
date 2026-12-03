@@ -2,7 +2,6 @@ package com.farm.seedadviosory.ui.recommendation;
 
 import android.content.Context;
 import android.content.Intent;
-import android.net.Uri;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.Button;
@@ -11,12 +10,12 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.core.content.FileProvider;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.farm.seedadviosory.R;
 import com.farm.seedadviosory.data.model.RecommendationResponse;
+import com.farm.seedadviosory.data.remote.RetrofitClient;
 import com.farm.seedadviosory.ui.recommendation.adapter.RecommendationAdapter;
 import com.farm.seedadviosory.utils.LocaleHelper;
 import com.farm.seedadviosory.utils.RecommendationHistoryManager;
@@ -99,7 +98,10 @@ public class RecommendationResultsActivity extends AppCompatActivity {
             // Show results
             RecyclerView recyclerView = findViewById(R.id.recycler_results);
             recyclerView.setLayoutManager(new LinearLayoutManager(this));
-            recyclerView.setAdapter(new RecommendationAdapter(this, response.getRecommendations()));
+            boolean llmUsed = response.isLlmAvailable()
+                    || (response.getSummary() != null && !response.getSummary().isBlank());
+            recyclerView.setAdapter(new RecommendationAdapter(this,
+                    response.getRecommendations(), llmUsed, cropFinal));
 
             TextView tvCount = findViewById(R.id.tv_results_count);
             tvCount.setText(getString(R.string.results_count,
@@ -133,19 +135,61 @@ public class RecommendationResultsActivity extends AppCompatActivity {
     }
 
     // ----------------------------------------------------------------
-    // Share as PDF
+    // Share as PDF — with optional translation
     // ----------------------------------------------------------------
 
     private void shareAsPdf() {
-        File pdf = new RecommendationPdfGenerator().generate(this, cropFinal, response);
+        String langCode = new com.farm.seedadviosory.utils.PreferenceManager(this).getLanguage();
+        String summary = (response != null) ? response.getSummary() : null;
+
+        // For English or when no summary, go straight to PDF
+        if ("en".equals(langCode) || summary == null || summary.isBlank()) {
+            buildAndSharePdf(null);
+            return;
+        }
+
+        // Show "translating..." toast while we wait
+        android.widget.Toast.makeText(this, "Translating advisory…", Toast.LENGTH_SHORT).show();
+
+        java.util.Map<String, String> body = new java.util.HashMap<>();
+        body.put("text", summary);
+        body.put("language", langCode);
+
+        com.farm.seedadviosory.data.remote.RetrofitClient.getApiService()
+                .translateText(body)
+                .enqueue(new retrofit2.Callback<java.util.Map<String, Object>>() {
+                    @Override
+                    public void onResponse(
+                            @androidx.annotation.NonNull retrofit2.Call<java.util.Map<String, Object>> call,
+                            @androidx.annotation.NonNull retrofit2.Response<java.util.Map<String, Object>> resp) {
+                        String translated = null;
+                        if (resp.isSuccessful() && resp.body() != null) {
+                            Object t = resp.body().get("translated");
+                            if (t instanceof String) translated = (String) t;
+                        }
+                        buildAndSharePdf(translated);
+                    }
+
+                    @Override
+                    public void onFailure(
+                            @androidx.annotation.NonNull retrofit2.Call<java.util.Map<String, Object>> call,
+                            @androidx.annotation.NonNull Throwable t) {
+                        buildAndSharePdf(null); // fall back to English
+                    }
+                });
+    }
+
+    private void buildAndSharePdf(String translatedSummary) {
+        File pdf = new RecommendationPdfGenerator()
+                .generate(this, cropFinal, response, translatedSummary);
         if (pdf == null) {
             Toast.makeText(this, R.string.share_pdf_failed, Toast.LENGTH_SHORT).show();
             return;
         }
 
         try {
-            Uri uri = FileProvider.getUriForFile(this,
-                    getPackageName() + ".fileprovider", pdf);
+            android.net.Uri uri = androidx.core.content.FileProvider.getUriForFile(
+                    this, getPackageName() + ".fileprovider", pdf);
 
             Intent share = new Intent(Intent.ACTION_SEND);
             share.setType("application/pdf");

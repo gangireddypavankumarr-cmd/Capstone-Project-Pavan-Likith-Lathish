@@ -50,9 +50,19 @@ public class RecommendationPdfGenerator {
     }
 
     /**
-     * Build the PDF and return the written file, or null on failure.
+     * Backward-compatible overload — no translation.
      */
     public File generate(Context context, String crop, RecommendationResponse response) {
+        return generate(context, crop, response, null);
+    }
+
+    /**
+     * Build the PDF and return the written file, or null on failure.
+     * @param translatedSummary optional translated advisory (null = use response.getSummary())
+     */
+    public File generate(Context context, String crop,
+                          RecommendationResponse response,
+                          String translatedSummary) {
         document = new PdfDocument();
         y = MARGIN;
         currentPage = newPage();
@@ -71,11 +81,14 @@ public class RecommendationPdfGenerator {
         drawWrapped("Location: " + (location.isBlank() ? "—" : location)
                 + "   Season: " + (season.isBlank() ? "—" : season), bodyPaint);
 
-        // ---- AI advisory ----
-        if (response != null && response.getSummary() != null && !response.getSummary().isBlank()) {
+        // ---- AI advisory (use translated version if provided) ----
+        String summaryText = (translatedSummary != null && !translatedSummary.isBlank())
+                ? translatedSummary
+                : (response != null ? response.getSummary() : null);
+        if (summaryText != null && !summaryText.isBlank()) {
             y += LINE_GAP;
             drawText("Agronomic Advisory", headerPaint);
-            drawWrapped(response.getSummary(), bodyPaint);
+            drawWrapped(summaryText, bodyPaint);
         }
 
         // ---- Varieties ----

@@ -73,6 +73,13 @@ public class WizardReviewFragment extends Fragment {
         // ---- Farmer Notes field ----
         TextInputEditText etNotes = view.findViewById(R.id.et_farmer_notes);
         TextView tvCount          = view.findViewById(R.id.tv_notes_char_count);
+        TextView tvSketchSummary  = view.findViewById(R.id.tv_sketch_summary);
+
+        // Field sketch button
+        view.findViewById(R.id.btn_open_field_sketch).setOnClickListener(v -> {
+            startActivity(new android.content.Intent(requireContext(),
+                    com.farm.seedadviosory.ui.fieldsketch.FieldSketchActivity.class));
+        });
 
         // Restore saved notes
         if (vm.getFarmerNotes() != null && !vm.getFarmerNotes().isBlank()) {
@@ -88,6 +95,31 @@ public class WizardReviewFragment extends Fragment {
                 vm.setFarmerNotes(s.toString().trim());
             }
         });
+
+        // Show sketch summary if present
+        updateSketchSummary(tvSketchSummary);
+    }
+
+    @Override
+    public void onResume() {
+        super.onResume();
+        // Refresh sketch summary when returning from FieldSketchActivity
+        TextView tvSketchSummary = getView() != null ? getView().findViewById(R.id.tv_sketch_summary) : null;
+        if (tvSketchSummary != null) updateSketchSummary(tvSketchSummary);
+    }
+
+    private void updateSketchSummary(TextView tvSketchSummary) {
+        if (tvSketchSummary == null) return;
+        String gridState = com.farm.seedadviosory.ui.fieldsketch.FieldSketchActivity
+                .getSavedGridState(requireContext());
+        String desc = com.farm.seedadviosory.ui.fieldsketch.FieldSketchActivity
+                .toDescription(gridState);
+        if (desc != null && !desc.isBlank()) {
+            tvSketchSummary.setText("✓ " + desc);
+            tvSketchSummary.setVisibility(View.VISIBLE);
+        } else {
+            tvSketchSummary.setVisibility(View.GONE);
+        }
     }
 
     // ----------------------------------------------------------------

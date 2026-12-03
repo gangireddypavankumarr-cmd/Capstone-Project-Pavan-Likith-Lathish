@@ -160,6 +160,17 @@ public class RecommendationWizardActivity extends AppCompatActivity {
         // Draft is no longer needed once the farmer submits
         new WizardDraftManager(this).clear();
 
+        // Merge field sketch description into farmerNotes
+        String notes = viewModel.getFarmerNotes();
+        String sketchDesc = com.farm.seedadviosory.ui.fieldsketch.FieldSketchActivity
+                .toDescription(com.farm.seedadviosory.ui.fieldsketch.FieldSketchActivity
+                        .getSavedGridState(this));
+        if (sketchDesc != null && !sketchDesc.isBlank()) {
+            notes = (notes != null && !notes.isBlank())
+                    ? notes + "\n\n" + sketchDesc
+                    : sketchDesc;
+        }
+
         PreferenceManager prefs = new PreferenceManager(this);
         Intent intent = new Intent(this, RecommendationLoadingActivity.class);
 
@@ -177,7 +188,7 @@ public class RecommendationWizardActivity extends AppCompatActivity {
         intent.putExtra("potassium", viewModel.getPotassium());
         intent.putStringArrayListExtra("diseaseHistory",
                 new java.util.ArrayList<>(viewModel.getDiseaseHistory()));
-        intent.putExtra("farmerNotes", viewModel.getFarmerNotes());
+        intent.putExtra("farmerNotes", notes);  // ← merged notes with sketch
         intent.putExtra("waterAvailability", viewModel.getWaterAvailability());
         intent.putExtra("maximumMaturityDays", viewModel.getMaximumMaturityDays());
         intent.putExtra("purpose", viewModel.getPurpose());

@@ -81,6 +81,14 @@
             android:theme="@style/Theme.SeedAdviosory" />
 
         <activity
+            android:name=".ui.recommendation.ShortlistActivity"
+            android:theme="@style/Theme.SeedAdviosory" />
+
+        <activity
+            android:name=".ui.fieldsketch.FieldSketchActivity"
+            android:theme="@style/Theme.SeedAdviosory" />
+
+        <activity
             android:name=".ui.profile.EditProfileActivity"
             android:theme="@style/Theme.SeedAdviosory" />
 

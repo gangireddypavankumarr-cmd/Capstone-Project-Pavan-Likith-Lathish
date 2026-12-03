@@ -13,6 +13,7 @@ import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.cardview.widget.CardView;
 import androidx.fragment.app.Fragment;
 
 import com.farm.seedadviosory.R;
@@ -69,6 +70,9 @@ public class HomeFragment extends Fragment {
     private TextView tvCurrentStage;
     private TextView tvNextActivity;
     private WeatherInfo currentWeather;
+    // Sowing window
+    private CardView cardSowingWindow;
+    private TextView tvSowingWindowEmoji, tvSowingWindowHeadline, tvSowingWindowDetail;
 
     @Nullable
     @Override
@@ -114,6 +118,10 @@ public class HomeFragment extends Fragment {
         tvSowingDate         = view.findViewById(R.id.tv_sowing_date);
         tvCurrentStage       = view.findViewById(R.id.tv_current_stage);
         tvNextActivity       = view.findViewById(R.id.tv_next_activity);
+        cardSowingWindow     = view.findViewById(R.id.card_sowing_window);
+        tvSowingWindowEmoji  = view.findViewById(R.id.tv_sowing_window_emoji);
+        tvSowingWindowHeadline = view.findViewById(R.id.tv_sowing_window_headline);
+        tvSowingWindowDetail   = view.findViewById(R.id.tv_sowing_window_detail);
     }
 
     private void setupButtons(View view) {
@@ -391,7 +399,27 @@ public class HomeFragment extends Fragment {
         if (tvWind != null) {
             tvWind.setText(getString(R.string.wind_speed_format, (int) weather.getWindSpeed()));
         }
-        // tvWeatherLastUpdated removed — view ID not in current layout
+
+        // Update sowing window
+        updateSowingWindow(weather);
+    }
+
+    private void updateSowingWindow(WeatherInfo weather) {
+        if (cardSowingWindow == null) return;
+        com.farm.seedadviosory.utils.SowingWindowCalculator.Result result =
+                com.farm.seedadviosory.utils.SowingWindowCalculator.evaluate(weather);
+        cardSowingWindow.setVisibility(View.VISIBLE);
+        tvSowingWindowEmoji.setText(result.emoji);
+        tvSowingWindowHeadline.setText(result.headline);
+        tvSowingWindowDetail.setText(result.detail);
+        // Colour the card background lightly based on signal
+        int bgColor;
+        switch (result.signal) {
+            case GREEN: bgColor = 0xFFE8F5E9; break; // light green
+            case RED:   bgColor = 0xFFFFEBEE; break; // light red
+            default:    bgColor = 0xFFFFF8E1; break; // light amber
+        }
+        cardSowingWindow.setCardBackgroundColor(bgColor);
     }
 
     private void showWeatherLoading() {

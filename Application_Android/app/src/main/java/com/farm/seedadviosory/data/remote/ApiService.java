@@ -133,6 +133,16 @@ public interface ApiService {
     Call<RecommendationResponse> recommendCotton(@Body MaizeRecommendationRequest request);
 
     // ----------------------------------------------------------------
+    // Translation API
+    // ----------------------------------------------------------------
+
+    /** POST /api/translate — translate advisory text via LLM */
+    @POST("api/translate")
+    Call<java.util.Map<String, Object>> translateText(
+            @Body java.util.Map<String, String> body
+    );
+
+    // ----------------------------------------------------------------
     // Public (no auth)
     // ----------------------------------------------------------------
 

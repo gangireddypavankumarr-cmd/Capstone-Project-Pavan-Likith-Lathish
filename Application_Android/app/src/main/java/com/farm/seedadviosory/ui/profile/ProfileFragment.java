@@ -49,6 +49,11 @@ public class ProfileFragment extends Fragment {
                 startActivity(new Intent(requireContext(),
                         com.farm.seedadviosory.ui.recommendation.HistoryActivity.class)));
 
+        // Saved Varieties / Shortlist
+        view.findViewById(R.id.btn_shortlist).setOnClickListener(v ->
+                startActivity(new Intent(requireContext(),
+                        com.farm.seedadviosory.ui.recommendation.ShortlistActivity.class)));
+
         // Settings
         View btnSettings = view.findViewById(R.id.btn_settings);
         if (btnSettings != null) {

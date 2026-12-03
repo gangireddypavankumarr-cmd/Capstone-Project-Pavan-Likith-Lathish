@@ -541,4 +541,14 @@
     <string name="compare_select_hint">Select up to 3 varieties, then press Compare</string>
     <string name="compare_selected_btn">Compare Selected (%1$d)</string>
     <string name="compare_limit">You can compare up to 3 varieties</string>
+
+    <!-- Tier 1 Feature Strings -->
+    <string name="btn_shortlist">⭐ Saved Varieties</string>
+    <string name="shortlist_title">My Shortlist</string>
+    <string name="shortlist_empty">No saved varieties yet.\n\nTap the star icon on any recommended variety to save it here for later comparison.</string>
+    
+    <string name="field_sketch_title">Field Map</string>
+    <string name="field_sketch_instruction">Draw a simple 4×4 map of your field. Tap each cell to mark soil conditions, waterlogging, or problem areas.</string>
+    <string name="field_sketch_tip">This helps us give you better recommendations for different parts of your field.</string>
+    <string name="field_sketch_open_btn">🗺️ Draw Field Map</string>
 </resources>

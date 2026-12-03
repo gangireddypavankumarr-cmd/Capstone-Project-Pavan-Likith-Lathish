@@ -45,6 +45,28 @@
             android:textSize="@dimen/text_subtitle"
             android:textStyle="bold" />
 
+        <!-- Field Sketch button -->
+        <Button
+            android:id="@+id/btn_open_field_sketch"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:layout_marginTop="@dimen/spacing_sm"
+            android:background="@drawable/bg_button_secondary"
+            app:backgroundTint="@null"
+            android:text="@string/field_sketch_open_btn"
+            android:textAllCaps="false"
+            android:textColor="@color/white"
+            android:textSize="@dimen/text_body" />
+
+        <TextView
+            android:id="@+id/tv_sketch_summary"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/spacing_xs"
+            android:textColor="@color/text_hint"
+            android:textSize="@dimen/text_caption"
+            android:visibility="gone" />
+
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
