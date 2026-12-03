@@ -1,3 +1,4 @@
+
 package com.anootations.farmerseedadvisory.service;
 
 import com.anootations.farmerseedadvisory.dto.LlmHealthResponse;
@@ -32,10 +33,6 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.regex.Pattern;
 
-/**
- * Dynamic LLM broker that manages registration of the active Google Colab
- * Cloudflare Quick Tunnel URL in MySQL and routes Qwen inference requests.
- */
 @Service
 @Slf4j
 public class LlmBrokerService {
@@ -43,10 +40,17 @@ public class LlmBrokerService {
     private static final String HEADER_API_KEY = "x-api-key";
     private static final String HEALTH_PATH = "/health";
     private static final String GENERATE_PATH = "/generate";
+
     private static final int MIN_NEW_TOKENS = 1;
     private static final int MAX_NEW_TOKENS_LIMIT = 512;
+
+    // Cloudflare Quick Tunnel hostname validation
     private static final Pattern CLOUDFLARE_QUICK_TUNNEL_HOST =
             Pattern.compile("^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\\.trycloudflare\\.com$");
+
+    // ngrok Free hostname validation
+    private static final Pattern NGROK_HOST =
+            Pattern.compile("^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\\.ngrok-free\\.dev$");
 
     private final LlmProviderRepository repository;
     private final RestTemplate llmRestTemplate;
@@ -73,15 +77,24 @@ public class LlmBrokerService {
     // ------------------------------------------------
 
     public synchronized Map<String, Object> register(String baseUrl) {
+
         String normalizedUrl = normalizeAndValidateUrl(baseUrl);
 
         log.info("Verifying Colab Qwen endpoint: {}", normalizedUrl);
-        LlmHealthResponse health = verifyHealth(normalizedUrl);
-        String resolvedModel = resolveModelName(health.getModel(), defaultModelName);
 
-        // Update the existing single active record (id = 1L / provider = QWEN) instead of inserting duplicates
-        LlmProviderConfig config = repository.findById(LlmProviderConfig.ACTIVE_CONFIG_ID)
-                .or(() -> repository.findByProviderNameIgnoreCase(LlmProviderConfig.PROVIDER_QWEN))
+        LlmHealthResponse health = verifyHealth(normalizedUrl);
+
+        String resolvedModel = resolveModelName(
+                health.getModel(),
+                defaultModelName
+        );
+
+        LlmProviderConfig config = repository.findById(
+                        LlmProviderConfig.ACTIVE_CONFIG_ID
+                )
+                .or(() -> repository.findByProviderNameIgnoreCase(
+                        LlmProviderConfig.PROVIDER_QWEN
+                ))
                 .orElseGet(() -> {
                     LlmProviderConfig created = new LlmProviderConfig();
                     created.setId(LlmProviderConfig.ACTIVE_CONFIG_ID);
@@ -96,7 +109,10 @@ public class LlmBrokerService {
 
         LlmProviderConfig saved = repository.save(config);
 
-        log.info("Qwen endpoint registered successfully (model={})", resolvedModel);
+        log.info(
+                "Qwen endpoint registered successfully (model={})",
+                resolvedModel
+        );
 
         Map<String, Object> result = new LinkedHashMap<>();
         result.put("success", true);
@@ -104,6 +120,7 @@ public class LlmBrokerService {
         result.put("model", resolvedModel);
         result.put("message", "Qwen LLM server registered successfully");
         result.put("registeredAt", saved.getRegisteredAt());
+
         return result;
     }
 
@@ -111,7 +128,12 @@ public class LlmBrokerService {
     // 2. GENERATE RESPONSE THROUGH QWEN
     // ------------------------------------------------
 
-    public Map<String, Object> generate(String question, String context, int maxNewTokens) {
+    public Map<String, Object> generate(
+            String question,
+            String context,
+            int maxNewTokens
+    ) {
+
         if (question == null || question.isBlank()) {
             throw new LlmServiceException(
                     HttpStatus.BAD_REQUEST,
@@ -137,7 +159,10 @@ public class LlmBrokerService {
 
         String baseUrl = normalizeRegisteredBaseUrl(config.getBaseUrl());
         String endpoint = baseUrl + GENERATE_PATH;
-        int effectiveMaxTokens = clampMaxTokens(maxNewTokens > 0 ? maxNewTokens : defaultMaxNewTokens);
+
+        int effectiveMaxTokens = clampMaxTokens(
+                maxNewTokens > 0 ? maxNewTokens : defaultMaxNewTokens
+        );
 
         HttpHeaders headers = new HttpHeaders();
         headers.setContentType(MediaType.APPLICATION_JSON);
@@ -149,27 +174,42 @@ public class LlmBrokerService {
                 context == null ? "" : context.trim(),
                 effectiveMaxTokens
         );
-        HttpEntity<LlmRequest> requestEntity = new HttpEntity<>(payload, headers);
 
-        log.info("Sending generation request to Qwen broker (questionChars={}, contextChars={}, maxNewTokens={})",
-                payload.getQuestion().length(), payload.getContext().length(), effectiveMaxTokens);
+        HttpEntity<LlmRequest> requestEntity =
+                new HttpEntity<>(payload, headers);
+
+        log.info(
+                "Sending generation request to Qwen broker (questionChars={}, contextChars={}, maxNewTokens={})",
+                payload.getQuestion().length(),
+                payload.getContext().length(),
+                effectiveMaxTokens
+        );
 
         long startMs = System.currentTimeMillis();
+
         try {
-            ResponseEntity<LlmResponse> response = llmRestTemplate.exchange(
-                    endpoint,
-                    HttpMethod.POST,
-                    requestEntity,
-                    LlmResponse.class
-            );
+
+            ResponseEntity<LlmResponse> response =
+                    llmRestTemplate.exchange(
+                            endpoint,
+                            HttpMethod.POST,
+                            requestEntity,
+                            LlmResponse.class
+                    );
 
             LlmResponse body = response.getBody();
+
             if (!response.getStatusCode().is2xxSuccessful()
                     || body == null
                     || !body.isSuccess()
                     || body.getAnswer() == null
                     || body.getAnswer().isBlank()) {
-                log.warn("Qwen returned invalid generation response (status={})", response.getStatusCode());
+
+                log.warn(
+                        "Qwen returned invalid generation response (status={})",
+                        response.getStatusCode()
+                );
+
                 throw new LlmServiceException(
                         HttpStatus.BAD_GATEWAY,
                         "LLM_INVALID_RESPONSE",
@@ -177,25 +217,43 @@ public class LlmBrokerService {
                 );
             }
 
-            String resolvedModel = resolveModelName(body.getModel(), config.getModelName());
+            String resolvedModel = resolveModelName(
+                    body.getModel(),
+                    config.getModelName()
+            );
+
             long elapsedMs = System.currentTimeMillis() - startMs;
-            log.info("Qwen generation succeeded in {} ms (model={}, answerChars={})",
-                    elapsedMs, resolvedModel, body.getAnswer().length());
+
+            log.info(
+                    "Qwen generation succeeded in {} ms (model={}, answerChars={})",
+                    elapsedMs,
+                    resolvedModel,
+                    body.getAnswer().length()
+            );
 
             Map<String, Object> result = new LinkedHashMap<>();
             result.put("success", true);
             result.put("model", resolvedModel);
             result.put("answer", body.getAnswer());
+
             return result;
 
         } catch (LlmServiceException ex) {
             throw ex;
+
         } catch (HttpStatusCodeException ex) {
             throw mapHttpException(ex, "generation");
+
         } catch (ResourceAccessException ex) {
             throw mapResourceAccessException(ex, "generation");
+
         } catch (RestClientException ex) {
-            log.warn("Failed to parse Qwen generation response: {}", ex.getMessage());
+
+            log.warn(
+                    "Failed to parse Qwen generation response: {}",
+                    ex.getMessage()
+            );
+
             throw new LlmServiceException(
                     HttpStatus.BAD_GATEWAY,
                     "LLM_INVALID_RESPONSE",
@@ -209,39 +267,60 @@ public class LlmBrokerService {
     // ------------------------------------------------
 
     public Map<String, Object> getStatus() {
+
         Map<String, Object> result = new LinkedHashMap<>();
 
         Optional<LlmProviderConfig> activeOpt = findActiveConfig();
+
         if (activeOpt.isEmpty()) {
+
             result.put("registered", false);
             result.put("online", false);
             result.put("available", false);
             result.put("provider", LlmProviderConfig.PROVIDER_QWEN);
             result.put("model", defaultModelName);
             result.put("message", "No active Qwen endpoint registered");
+
             return result;
         }
 
         LlmProviderConfig config = activeOpt.get();
-        String savedModel = resolveModelName(config.getModelName(), defaultModelName);
+
+        String savedModel = resolveModelName(
+                config.getModelName(),
+                defaultModelName
+        );
 
         result.put("registered", true);
         result.put("provider", config.getProviderName());
         result.put("registeredAt", config.getRegisteredAt());
 
         try {
+
             String baseUrl = normalizeRegisteredBaseUrl(config.getBaseUrl());
+
             LlmHealthResponse health = verifyHealth(baseUrl);
-            String liveModel = resolveModelName(health.getModel(), savedModel);
+
+            String liveModel = resolveModelName(
+                    health.getModel(),
+                    savedModel
+            );
+
             boolean apiKeyReady = isApiKeyConfigured();
 
             result.put("online", true);
             result.put("available", apiKeyReady);
             result.put("model", liveModel);
-            result.put("message", apiKeyReady
-                    ? "Qwen inference server is online"
-                    : "Qwen inference server is online, but Colab API key is not configured");
+
+            result.put(
+                    "message",
+                    apiKeyReady
+                            ? "Qwen inference server is online"
+                            : "Qwen inference server is online, but Colab API key is not configured"
+            );
+
         } catch (LlmServiceException ex) {
+
             result.put("online", false);
             result.put("available", false);
             result.put("model", savedModel);
@@ -256,28 +335,48 @@ public class LlmBrokerService {
     // ------------------------------------------------
 
     private LlmHealthResponse verifyHealth(String normalizedBaseUrl) {
+
         String healthUrl = normalizedBaseUrl + HEALTH_PATH;
+
         try {
+
             ResponseEntity<LlmHealthResponse> response =
-                    llmRestTemplate.getForEntity(healthUrl, LlmHealthResponse.class);
+                    llmRestTemplate.getForEntity(
+                            healthUrl,
+                            LlmHealthResponse.class
+                    );
 
             LlmHealthResponse body = response.getBody();
-            if (!response.getStatusCode().is2xxSuccessful() || body == null || !body.isHealthy()) {
+
+            if (!response.getStatusCode().is2xxSuccessful()
+                    || body == null
+                    || !body.isHealthy()) {
+
                 throw new LlmServiceException(
                         HttpStatus.BAD_GATEWAY,
                         "LLM_UNHEALTHY",
                         "Colab Qwen server did not report a healthy status (expected running, healthy, or ok)."
                 );
             }
+
             return body;
+
         } catch (LlmServiceException ex) {
             throw ex;
+
         } catch (HttpStatusCodeException ex) {
             throw mapHttpException(ex, "health check");
+
         } catch (ResourceAccessException ex) {
             throw mapResourceAccessException(ex, "health check");
+
         } catch (RestClientException ex) {
-            log.warn("Invalid health response from Colab Qwen server: {}", ex.getMessage());
+
+            log.warn(
+                    "Invalid health response from Colab Qwen server: {}",
+                    ex.getMessage()
+            );
+
             throw new LlmServiceException(
                     HttpStatus.BAD_GATEWAY,
                     "LLM_INVALID_HEALTH_RESPONSE",
@@ -287,19 +386,29 @@ public class LlmBrokerService {
     }
 
     private Optional<LlmProviderConfig> findActiveConfig() {
+
         return repository.findById(LlmProviderConfig.ACTIVE_CONFIG_ID)
                 .filter(LlmProviderConfig::isActive)
                 .or(() -> repository.findFirstByActiveTrueOrderByRegisteredAtDesc())
-                .filter(cfg -> cfg.getBaseUrl() != null && !cfg.getBaseUrl().isBlank());
+                .filter(cfg ->
+                        cfg.getBaseUrl() != null
+                                && !cfg.getBaseUrl().isBlank()
+                );
     }
 
+    // Accept only HTTPS Cloudflare Quick Tunnel or ngrok Free URLs.
     private String normalizeAndValidateUrl(String baseUrl) {
+
         if (baseUrl == null || baseUrl.trim().isEmpty()) {
-            throw new IllegalArgumentException("Cloudflare Quick Tunnel URL is required");
+            throw new IllegalArgumentException(
+                    "Cloudflare or ngrok HTTPS tunnel URL is required"
+            );
         }
 
         String trimmed = baseUrl.trim();
+
         URI uri;
+
         try {
             uri = URI.create(trimmed);
         } catch (IllegalArgumentException ex) {
@@ -310,17 +419,30 @@ public class LlmBrokerService {
         String host = uri.getHost();
         String path = uri.getPath();
 
+        boolean validCloudflareHost =
+                host != null
+                        && CLOUDFLARE_QUICK_TUNNEL_HOST
+                        .matcher(host.toLowerCase(Locale.ROOT))
+                        .matches();
+
+        boolean validNgrokHost =
+                host != null
+                        && NGROK_HOST
+                        .matcher(host.toLowerCase(Locale.ROOT))
+                        .matches();
+
         if (scheme == null
                 || !"https".equalsIgnoreCase(scheme)
                 || host == null
-                || !CLOUDFLARE_QUICK_TUNNEL_HOST.matcher(host.toLowerCase(Locale.ROOT)).matches()
+                || !(validCloudflareHost || validNgrokHost)
                 || uri.getUserInfo() != null
                 || uri.getPort() != -1
                 || (path != null && !path.isEmpty() && !"/".equals(path))
                 || uri.getQuery() != null
                 || uri.getFragment() != null) {
+
             throw new IllegalArgumentException(
-                    "Only valid HTTPS Cloudflare Quick Tunnel URLs (https://<subdomain>.trycloudflare.com) are allowed"
+                    "Only valid HTTPS Cloudflare Quick Tunnel or ngrok Free URLs are allowed"
             );
         }
 
@@ -328,9 +450,12 @@ public class LlmBrokerService {
     }
 
     private String normalizeRegisteredBaseUrl(String baseUrl) {
+
         try {
             return normalizeAndValidateUrl(baseUrl);
+
         } catch (IllegalArgumentException ex) {
+
             throw new LlmServiceException(
                     HttpStatus.SERVICE_UNAVAILABLE,
                     "LLM_INVALID_REGISTERED_URL",
@@ -340,61 +465,86 @@ public class LlmBrokerService {
     }
 
     private String resolveModelName(String primary, String fallback) {
+
         if (primary != null && !primary.isBlank()) {
             return primary.trim();
         }
+
         if (fallback != null && !fallback.isBlank()) {
             return fallback.trim();
         }
+
         return defaultModelName;
     }
 
     private int clampMaxTokens(int requested) {
+
         if (requested < MIN_NEW_TOKENS) {
             return MIN_NEW_TOKENS;
         }
+
         return Math.min(requested, MAX_NEW_TOKENS_LIMIT);
     }
 
     private boolean isApiKeyConfigured() {
+
         if (colabApiKey == null) {
             return false;
         }
+
         String trimmed = colabApiKey.trim();
+
         return !trimmed.isBlank()
                 && !trimmed.contains("YOUR_")
                 && !(trimmed.startsWith("<") && trimmed.endsWith(">"));
     }
 
-    private LlmServiceException mapHttpException(HttpStatusCodeException ex, String operation) {
+    private LlmServiceException mapHttpException(
+            HttpStatusCodeException ex,
+            String operation
+    ) {
+
         HttpStatusCode statusCode = ex.getStatusCode();
         int rawCode = statusCode.value();
-        log.warn("Qwen {} failed with HTTP {}", operation, rawCode);
 
-        if (rawCode == HttpStatus.UNAUTHORIZED.value() || rawCode == HttpStatus.FORBIDDEN.value()) {
+        log.warn(
+                "Qwen {} failed with HTTP {}",
+                operation,
+                rawCode
+        );
+
+        if (rawCode == HttpStatus.UNAUTHORIZED.value()
+                || rawCode == HttpStatus.FORBIDDEN.value()) {
+
             return new LlmServiceException(
                     HttpStatus.BAD_GATEWAY,
                     "LLM_AUTH_ERROR",
                     "Colab LLM authentication failed."
             );
         }
-        if (rawCode == HttpStatus.BAD_REQUEST.value() || rawCode == HttpStatus.UNPROCESSABLE_ENTITY.value()) {
+
+        if (rawCode == HttpStatus.BAD_REQUEST.value()
+                || rawCode == HttpStatus.UNPROCESSABLE_ENTITY.value()) {
+
             return new LlmServiceException(
                     HttpStatus.BAD_REQUEST,
                     "LLM_BAD_REQUEST",
                     "Colab LLM rejected the request due to invalid input parameters."
             );
         }
+
         if (rawCode == HttpStatus.BAD_GATEWAY.value()
                 || rawCode == HttpStatus.SERVICE_UNAVAILABLE.value()
                 || rawCode == HttpStatus.GATEWAY_TIMEOUT.value()
                 || rawCode == 530) {
+
             return new LlmServiceException(
                     HttpStatus.SERVICE_UNAVAILABLE,
                     "LLM_TUNNEL_UNAVAILABLE",
-                    "Colab Qwen runtime or Cloudflare tunnel is currently unavailable."
+                    "Colab Qwen runtime or tunnel is currently unavailable."
             );
         }
+
         return new LlmServiceException(
                 HttpStatus.BAD_GATEWAY,
                 "LLM_UPSTREAM_ERROR",
@@ -402,19 +552,40 @@ public class LlmBrokerService {
         );
     }
 
-    private LlmServiceException mapResourceAccessException(ResourceAccessException ex, String operation) {
+    private LlmServiceException mapResourceAccessException(
+            ResourceAccessException ex,
+            String operation
+    ) {
+
         Throwable root = ex.getMostSpecificCause();
+
         if (root instanceof SocketTimeoutException) {
-            String msg = root.getMessage() != null ? root.getMessage().toLowerCase(Locale.ROOT) : "";
+
+            String msg = root.getMessage() != null
+                    ? root.getMessage().toLowerCase(Locale.ROOT)
+                    : "";
+
             if (msg.contains("connect")) {
-                log.warn("Connection timeout during Qwen {}: {}", operation, root.getMessage());
+
+                log.warn(
+                        "Connection timeout during Qwen {}: {}",
+                        operation,
+                        root.getMessage()
+                );
+
                 return new LlmServiceException(
                         HttpStatus.SERVICE_UNAVAILABLE,
                         "LLM_CONNECT_TIMEOUT",
                         "Timed out connecting to the Colab Qwen server."
                 );
             }
-            log.warn("Read timeout during Qwen {}: {}", operation, root.getMessage());
+
+            log.warn(
+                    "Read timeout during Qwen {}: {}",
+                    operation,
+                    root.getMessage()
+            );
+
             return new LlmServiceException(
                     HttpStatus.GATEWAY_TIMEOUT,
                     "LLM_READ_TIMEOUT",
@@ -422,8 +593,12 @@ public class LlmBrokerService {
             );
         }
 
-        log.warn("Connection failure during Qwen {}: {}", operation,
-                root != null ? root.getMessage() : ex.getMessage());
+        log.warn(
+                "Connection failure during Qwen {}: {}",
+                operation,
+                root != null ? root.getMessage() : ex.getMessage()
+        );
+
         return new LlmServiceException(
                 HttpStatus.SERVICE_UNAVAILABLE,
                 "LLM_CONNECTION_FAILED",
